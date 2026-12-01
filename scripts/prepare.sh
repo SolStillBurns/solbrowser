@@ -35,13 +35,23 @@ add_line browser/components/BrowserComponents.manifest \
 need browser/moz.build
 add_line browser/moz.build 'DIRS += ["sol-settings"]'
 
+# Activation de sol.cfg : ajoutée au fichier de prefs par défaut que Firefox installe déjà
+# (defaults/pref/channel-prefs.js), recopié tel quel au build.
+CHANNEL_PREFS=browser/app/profile/channel-prefs.js
+need "$CHANNEL_PREFS"
+if [[ -n "$(tail -c1 "$CHANNEL_PREFS")" ]]; then echo >> "$CHANNEL_PREFS"; fi
+while IFS= read -r line; do
+  if [[ "$line" == pref\(* ]]; then
+    add_line "$CHANNEL_PREFS" "$line"
+  fi
+done < "$ROOT/src/browser/sol-settings/autoconfig.js"
+
 need browser/installer/package-manifest.in
 if ! grep -q '^\[sol\]' browser/installer/package-manifest.in; then
   cat >> browser/installer/package-manifest.in <<'MANIFEST'
 
 [sol]
 @RESPATH@/sol.cfg
-@RESPATH@/defaults/pref/autoconfig.js
 @RESPATH@/distribution/policies.json
 MANIFEST
 fi

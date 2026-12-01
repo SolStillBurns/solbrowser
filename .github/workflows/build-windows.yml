@@ -21,6 +21,16 @@ jobs:
             "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
           git log -1 --oneline
 
+      # Le build plantait (rustc « STATUS_ILLEGAL_INSTRUCTION », clang-cl) pendant l'optimisation
+      # finale de gkrust : c'est la façon dont LLVM s'arrête quand il manque de mémoire.
+      # On agrandit le fichier d'échange de Windows (mémoire de secours) à 32 Go.
+      - name: Mémoire de secours (pagefile)
+        uses: al-cheb/configure-pagefile-action@v1.4
+        with:
+          minimum-size: 16GB
+          maximum-size: 32GB
+          disk-root: "C:"
+
       - name: MozillaBuild
         shell: pwsh
         run: |
@@ -35,6 +45,8 @@ jobs:
           MOZILLABUILD: 'C:\mozilla-build\'
           MSYSTEM: MSYS
           CHERE_INVOKING: '1'
+          # 3 compilations en parallèle au lieu de 4, pour limiter les pics de mémoire.
+          SOL_JOBS: '3'
         run: |
           & C:\mozilla-build\msys2\usr\bin\bash.exe --login scripts/ci-windows.sh
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
