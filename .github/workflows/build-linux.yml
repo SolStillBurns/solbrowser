@@ -1,13 +1,14 @@
 name: Build Linux
 
 on:
-  # Lancement manuel uniquement : un build complet de Firefox prend plusieurs heures de runner.
+  # Lancement manuel uniquement. Toujours utiliser « Run workflow » (et non « Re-run jobs »,
+  # qui relance l'ancienne version de ce fichier).
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 360
+    timeout-minutes: 355
     steps:
       # Le dépôt est au format Git SHA-256, que actions/checkout ne sait pas récupérer :
       # on clone directement (git détecte le format tout seul).
@@ -20,10 +21,8 @@ jobs:
             "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
           git log -1 --oneline
 
-      # Le runner standard a 4 cœurs, 16 Go de RAM et peu de disque : le build de Firefox
-      # (Rust en mode release, avec LTO) peut épuiser la mémoire, ce qui fait tomber le runner
-      # (« The operation was canceled »). On libère de la place, on ajoute 16 Go de swap,
-      # on compile sur le disque /mnt (plus grand) et on limite le parallélisme.
+      # Machine d'un dépôt privé : 2 cœurs, 7,7 Go de RAM, environ 30 Go libres.
+      # Swap pour la mémoire (le premier arrêt après 17 min était un manque de RAM).
       - name: Préparer la machine (disque, swap)
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL \
@@ -31,7 +30,7 @@ jobs:
           sudo docker image prune --all --force || true
           sudo swapoff -a || true
           sudo rm -f /mnt/swapfile /swapfile
-          sudo fallocate -l 16G /mnt/swapfile
+          sudo fallocate -l 12G /mnt/swapfile
           sudo chmod 600 /mnt/swapfile
           sudo mkswap /mnt/swapfile
           sudo swapon /mnt/swapfile
@@ -40,22 +39,51 @@ jobs:
           ln -s /mnt/build build
           rm -rf "$HOME/.mozbuild" && ln -s /mnt/mozbuild "$HOME/.mozbuild"
           free -h
-          df -h / /mnt
+          df -h /
 
       - name: Dépendances
         run: sudo apt-get update && sudo apt-get install -y xz-utils patch curl python3
 
+      # Reprise : on récupère la compilation sauvegardée par le lancement précédent, s'il y en a
+      # une. Un build interrompu (machine coupée par GitHub, limite de temps) reprend où il en était.
+      - name: Restaurer la compilation précédente
+        uses: actions/cache/restore@v4
+        with:
+          path: /mnt/build/firefox-*/obj-*
+          key: build-linux-${{ hashFiles('version.json', 'mozconfigs/**') }}-${{ github.run_id }}
+          restore-keys: |
+            build-linux-${{ hashFiles('version.json', 'mozconfigs/**') }}-
+
       - name: Sources Firefox
         run: scripts/fetch.sh
 
-      # Sans sccache : il plantait en lançant clang dans l'environnement GitHub,
-      # et un cache n'aide pas pour des builds lancés rarement.
+      # La compilation s'arrête d'elle-même après 4h45 pour laisser le temps de la sauvegarder.
       - name: Build
+        id: build
+        continue-on-error: true
         env:
           SOL_JOBS: "3"
+          SOL_BUILD_TIMEOUT: "17100"
         run: scripts/build.sh linux
 
+      # Place pour l'archive de sauvegarde : l'archive des sources n'est plus utile.
+      - name: Espace disque
+        if: always()
+        run: |
+          rm -f /mnt/build/firefox-*.source.tar.xz
+          df -h / && free -h
+
+      # Sauvegarde même en cas d'échec ou d'arrêt sur la limite de temps.
+      - name: Sauvegarder la compilation
+        if: always()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: /mnt/build/firefox-*/obj-*
+          key: build-linux-${{ hashFiles('version.json', 'mozconfigs/**') }}-${{ github.run_id }}
+
       - name: AppImage et archive
+        if: steps.build.outcome == 'success'
         uses: actions/upload-artifact@v5
         with:
           name: sol-browser-linux-x86_64
@@ -63,3 +91,10 @@ jobs:
             build/SolBrowser-*.AppImage
             build/firefox-*/obj-*/dist/solbrowser-*.tar.*
           if-no-files-found: error
+
+      - name: Résultat
+        if: steps.build.outcome != 'success'
+        run: |
+          echo "Le build n'est pas terminé. La compilation faite est sauvegardée :"
+          echo "relancer avec « Run workflow » pour reprendre."
+          exit 1

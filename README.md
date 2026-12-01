@@ -47,7 +47,9 @@ Le build Linux produit aussi une AppImage : `build/SolBrowser-<version>-x86_64.A
 
 ### Sur GitHub Actions
 
-Les workflows « Build Windows » et « Build Linux » se lancent uniquement à la main (onglet Actions), car un build complet prend plusieurs heures de quota.
+Les workflows « Build Windows » et « Build Linux » se lancent uniquement à la main (onglet Actions → « Run workflow » ; ne pas utiliser « Re-run jobs », qui reprend l'ancienne version du workflow).
+
+Un build complet dure environ 3h30 sur les machines d'un dépôt privé (2 cœurs, 7,7 Go de RAM). La compilation est sauvegardée à la fin de chaque lancement, même raté ou interrompu par la limite de temps : relancer reprend là où elle s'était arrêtée. Seule une machine coupée brutalement par GitHub perd le travail du lancement en cours.
 
 ## Îlots
 

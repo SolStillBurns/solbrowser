@@ -83,13 +83,19 @@ def fetch_source(version_file, build_dir):
         sys.exit(f"Somme de contrôle invalide pour {tarball_name} (fichier supprimé, relancer)")
 
     target = os.path.join(build_dir, f"firefox-{version}")
-    if os.path.isdir(target):
-        shutil.rmtree(target)
+    stamp = os.path.join(target, ".sol-sources-extracted")
+    if os.path.exists(stamp):
+        print(f"Sources déjà extraites dans {target}")
+        return
+    # Le dossier peut déjà contenir une compilation restaurée depuis le cache (obj-*) :
+    # on ne le vide pas. L'extraction garde les dates d'origine des fichiers, plus
+    # anciennes que les fichiers compilés, donc rien n'est recompilé inutilement.
     print(f"Extraction de {tarball_name}…", flush=True)
     with tarfile.open(tarball, "r:xz") as tar:
         tar.extractall(build_dir, filter="tar")
     if not os.path.isdir(target):
         sys.exit(f"Dossier attendu absent après extraction : {target}")
+    open(stamp, "w").close()
     print(f"Sources prêtes dans {target}")
 
 
