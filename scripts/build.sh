@@ -8,7 +8,13 @@ PLATFORM="${1:?plateforme : linux, windows ou macos}"
 "$ROOT/scripts/prepare.sh" "$PLATFORM"
 cd "$(firefox_src)"
 ./mach --no-interactive bootstrap --application-choice browser --no-agentic-tools
-./mach build
+# SOL_JOBS limite le nombre de compilations en parallèle (utile quand la mémoire est juste).
+if [[ -n "${SOL_JOBS:-}" ]]; then
+  export CARGO_BUILD_JOBS="$SOL_JOBS"
+  ./mach build -j "$SOL_JOBS"
+else
+  ./mach build
+fi
 ./mach package
 
 if [[ "$PLATFORM" == "windows" ]]; then
