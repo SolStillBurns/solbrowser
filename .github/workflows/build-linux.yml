@@ -30,9 +30,11 @@ jobs:
           SCCACHE_GHA_ENABLED: "true"
         run: scripts/build.sh linux
 
-      - name: Paquet
+      - name: AppImage et archive
         uses: actions/upload-artifact@v4
         with:
           name: sol-browser-linux-x86_64
-          path: build/firefox-*/obj-*/dist/*.tar.*
+          path: |
+            build/SolBrowser-*.AppImage
+            build/firefox-*/obj-*/dist/sol-browser-*.tar.*
           if-no-files-found: error

@@ -16,4 +16,7 @@ if [[ "$PLATFORM" == "windows" ]]; then
   ./mach build installer
   echo "Installeur : $(ls obj-*/dist/install/sea/*.exe)"
 fi
+if [[ "$PLATFORM" == "linux" ]]; then
+  "$ROOT/scripts/appimage.sh"
+fi
 echo "Paquet : $(ls obj-*/dist/*.tar.* obj-*/dist/*.zip obj-*/dist/*.dmg 2>/dev/null | head -1)"

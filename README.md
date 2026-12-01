@@ -43,6 +43,7 @@ L'installeur est produit dans `build/firefox-<version>/obj-*/dist/install/sea/`.
 ### Linux
 
 Prérequis : `curl`, `python3`, `xz`, `patch`. Puis `scripts/fetch.sh && scripts/build.sh linux`.
+Le build Linux produit aussi une AppImage : `build/SolBrowser-<version>-x86_64.AppImage`.
 
 ### Sur GitHub Actions
 
