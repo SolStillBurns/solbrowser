@@ -27,10 +27,17 @@ jobs:
           Invoke-WebRequest https://ftp.mozilla.org/pub/mozilla/libraries/win32/MozillaBuildSetup-Latest.exe -OutFile mb.exe
           Start-Process -Wait -FilePath .\mb.exe -ArgumentList '/S'
 
+      # Lancé directement dans le bash de MozillaBuild (pas via start-shell.bat et cmd,
+      # dont l'échappement des guillemets cassait la commande).
       - name: Sources Firefox et build
-        shell: cmd
+        shell: pwsh
+        env:
+          MOZILLABUILD: 'C:\mozilla-build\'
+          MSYSTEM: MSYS
+          CHERE_INVOKING: '1'
         run: |
-          C:\mozilla-build\start-shell.bat -c "cd \"$(cygpath -u '%GITHUB_WORKSPACE%')\" && scripts/fetch.sh && scripts/build.sh windows"
+          & C:\mozilla-build\msys2\usr\bin\bash.exe --login scripts/ci-windows.sh
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Installeur
         uses: actions/upload-artifact@v5
