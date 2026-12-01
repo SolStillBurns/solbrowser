@@ -10,7 +10,16 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 360
     steps:
-      - uses: actions/checkout@v4
+      # Le dépôt est au format Git SHA-256, que actions/checkout ne sait pas récupérer :
+      # on clone directement (git détecte le format tout seul).
+      - name: Récupérer le code
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git clone --depth 1 --branch "${GITHUB_REF_NAME}" \
+            "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+          git log -1 --oneline
 
       - name: MozillaBuild
         shell: pwsh
@@ -24,7 +33,7 @@ jobs:
           C:\mozilla-build\start-shell.bat -c "cd \"$(cygpath -u '%GITHUB_WORKSPACE%')\" && scripts/fetch.sh && scripts/build.sh windows"
 
       - name: Installeur
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: sol-browser-windows-x64
           path: |

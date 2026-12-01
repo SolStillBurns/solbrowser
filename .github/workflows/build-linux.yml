@@ -9,7 +9,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
-      - uses: actions/checkout@v4
+      # Le dépôt est au format Git SHA-256, que actions/checkout ne sait pas récupérer :
+      # on clone directement (git détecte le format tout seul).
+      - name: Récupérer le code
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git clone --depth 1 --branch "${GITHUB_REF_NAME}" \
+            "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+          git log -1 --oneline
 
       - name: Libérer de l'espace disque
         run: |
@@ -31,7 +40,7 @@ jobs:
         run: scripts/build.sh linux
 
       - name: AppImage et archive
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: sol-browser-linux-x86_64
           path: |
