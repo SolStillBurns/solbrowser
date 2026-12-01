@@ -46,41 +46,83 @@ jobs:
           restore-keys: |
             build-windows-${{ hashFiles('version.json', 'mozconfigs/**') }}-
 
-      # Lancé directement dans le bash de MozillaBuild (pas via start-shell.bat et cmd,
-      # dont l'échappement des guillemets cassait la commande).
-      # La compilation s'arrête d'elle-même après 4h45 pour laisser le temps de la sauvegarder.
-      - name: Sources Firefox et build
-        id: build
+      # Lancé directement dans le bash de MozillaBuild (pas via start-shell.bat et cmd).
+      # Morceau 1/3 : 1h30 de compilation au plus, puis sauvegarde.
+      - name: Build (morceau 1/3)
+        id: build1
         continue-on-error: true
         shell: pwsh
         env:
           MOZILLABUILD: 'C:\mozilla-build\'
           MSYSTEM: MSYS
           CHERE_INVOKING: '1'
-          # 3 compilations en parallèle au lieu de 4, pour limiter les pics de mémoire.
-          SOL_JOBS: '3'
-          SOL_BUILD_TIMEOUT: '17100'
+          SOL_JOBS: '2'
+          SOL_BUILD_TIMEOUT: '5400'
         run: |
+          Remove-Item build\firefox-*.source.tar.xz -ErrorAction SilentlyContinue
           & C:\mozilla-build\msys2\usr\bin\bash.exe --login scripts/ci-windows.sh
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      # Place pour l'archive de sauvegarde : l'archive des sources n'est plus utile.
-      - name: Faire de la place
-        if: always()
-        continue-on-error: true
-        shell: bash
-        run: rm -f build/firefox-*.source.tar.xz
-
-      - name: Sauvegarder la compilation
-        if: always()
+      - name: Sauvegarde 1
+        if: always() && steps.build1.outcome != 'skipped'
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
           path: build/firefox-*/obj-*
-          key: build-windows-${{ hashFiles('version.json', 'mozconfigs/**') }}-${{ github.run_id }}
+          key: build-windows-${{ hashFiles('version.json', 'mozconfigs/**') }}-${{ github.run_id }}-1
+
+      # Morceau 2/3 : 1h30 de compilation au plus, puis sauvegarde.
+      - name: Build (morceau 2/3)
+        id: build2
+        if: ${{ !cancelled() && steps.build1.outcome == 'failure' }}
+        continue-on-error: true
+        shell: pwsh
+        env:
+          MOZILLABUILD: 'C:\mozilla-build\'
+          MSYSTEM: MSYS
+          CHERE_INVOKING: '1'
+          SOL_JOBS: '2'
+          SOL_BUILD_TIMEOUT: '5400'
+        run: |
+          Remove-Item build\firefox-*.source.tar.xz -ErrorAction SilentlyContinue
+          & C:\mozilla-build\msys2\usr\bin\bash.exe --login scripts/ci-windows.sh
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Sauvegarde 2
+        if: always() && steps.build2.outcome != 'skipped'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: build/firefox-*/obj-*
+          key: build-windows-${{ hashFiles('version.json', 'mozconfigs/**') }}-${{ github.run_id }}-2
+
+      # Morceau 3/3 : 1h30 de compilation au plus, puis sauvegarde.
+      - name: Build (morceau 3/3)
+        id: build3
+        if: ${{ !cancelled() && steps.build2.outcome == 'failure' }}
+        continue-on-error: true
+        shell: pwsh
+        env:
+          MOZILLABUILD: 'C:\mozilla-build\'
+          MSYSTEM: MSYS
+          CHERE_INVOKING: '1'
+          SOL_JOBS: '2'
+          SOL_BUILD_TIMEOUT: '5400'
+        run: |
+          Remove-Item build\firefox-*.source.tar.xz -ErrorAction SilentlyContinue
+          & C:\mozilla-build\msys2\usr\bin\bash.exe --login scripts/ci-windows.sh
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Sauvegarde 3
+        if: always() && steps.build3.outcome != 'skipped'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: build/firefox-*/obj-*
+          key: build-windows-${{ hashFiles('version.json', 'mozconfigs/**') }}-${{ github.run_id }}-3
 
       - name: Installeur
-        if: steps.build.outcome == 'success'
+        if: steps.build1.outcome == 'success' || steps.build2.outcome == 'success' || steps.build3.outcome == 'success'
         uses: actions/upload-artifact@v5
         with:
           name: sol-browser-windows-x64
@@ -90,7 +132,7 @@ jobs:
           if-no-files-found: error
 
       - name: Résultat
-        if: steps.build.outcome != 'success'
+        if: steps.build1.outcome != 'success' && steps.build2.outcome != 'success' && steps.build3.outcome != 'success'
         shell: bash
         run: |
           echo "Le build n'est pas terminé. La compilation faite est sauvegardée :"

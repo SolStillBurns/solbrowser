@@ -5,7 +5,11 @@ set -euo pipefail
 source "$(dirname "$0")/common.sh"
 PLATFORM="${1:?plateforme : linux, windows ou macos}"
 
-"$ROOT/scripts/prepare.sh" "$PLATFORM"
+# Préparation une seule fois par arbre de sources (le build peut être relancé en plusieurs morceaux).
+if [[ ! -f "$(firefox_src)/.sol-prepared" ]]; then
+  "$ROOT/scripts/prepare.sh" "$PLATFORM"
+  touch "$(firefox_src)/.sol-prepared"
+fi
 cd "$(firefox_src)"
 ./mach --no-interactive bootstrap --application-choice browser --no-agentic-tools
 # SOL_JOBS limite le nombre de compilations en parallèle (utile quand la mémoire est juste).
@@ -17,6 +21,12 @@ fi
 # SOL_BUILD_TIMEOUT (secondes) arrête proprement la compilation avant la limite de GitHub,
 # pour que le travail déjà fait soit sauvegardé et repris au lancement suivant.
 if [[ -n "${SOL_BUILD_TIMEOUT:-}" ]]; then
+  # Relevé mémoire et disque toutes les 5 minutes dans le journal, pour le diagnostic.
+  ( while sleep 300; do
+      echo "[sol] $(date -u +%H:%M) mémoire : $(free -m 2>/dev/null | awk '/Mem:/{print $3"/"$2" Mo"} /Swap:/{print "swap "$3"/"$2" Mo"}' | tr '\n' ' ')disque : $(df -h . | awk 'NR==2{print $4" libres"}')"
+    done ) &
+  MONITOR=$!
+  trap 'kill $MONITOR 2>/dev/null || true' EXIT
   set +e
   timeout --signal=INT --kill-after=300 "$SOL_BUILD_TIMEOUT" ./mach build "${BUILD_ARGS[@]}"
   rc=$?
