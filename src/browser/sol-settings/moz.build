@@ -1,0 +1,9 @@
+# -*- Mode: python -*-
+# Sol Browser : réglages embarqués à côté du binaire (autoconfig + politiques).
+# Ils sont aussi listés dans browser/installer/package-manifest.in (voir scripts/prepare.sh).
+
+FINAL_TARGET = "dist/bin"
+
+FINAL_TARGET_FILES += ["sol.cfg"]
+FINAL_TARGET_FILES.defaults.pref += ["autoconfig.js"]
+FINAL_TARGET_FILES.distribution += ["policies.json"]

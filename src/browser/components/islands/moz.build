@@ -1,0 +1,11 @@
+# -*- Mode: python -*-
+# Sol Browser : îlots (isolation des données par onglet).
+
+with Files("**"):
+    BUG_COMPONENT = ("Firefox", "General")
+
+EXTRA_JS_MODULES += [
+    "IslandsService.sys.mjs",
+]
+
+BROWSER_CHROME_MANIFESTS += ["test/browser/browser.toml"]

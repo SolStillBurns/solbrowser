@@ -1,20 +1,19 @@
 #!/usr/bin/env bash
-# Usage : scripts/build.sh <linux|macos|windows>
+# Usage : scripts/build.sh <linux|windows|macos>
+# Sous Windows : lancer depuis le terminal MozillaBuild (C:\mozilla-build\start-shell.bat).
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-PLATFORM="${1:?plateforme : linux, macos ou windows}"
-VERSION="$(jq -r .firefox "$ROOT/version.json")"
-SRC="$ROOT/build/firefox-${VERSION}"
+source "$(dirname "$0")/common.sh"
+PLATFORM="${1:?plateforme : linux, windows ou macos}"
 
 "$ROOT/scripts/prepare.sh" "$PLATFORM"
-cd "$SRC"
+cd "$(firefox_src)"
 ./mach --no-interactive bootstrap --application-choice browser
 ./mach build
 ./mach package
 
-# Place les réglages Sol à côté du binaire (autoconfig + policies).
-DIST="$(ls -d obj-*/dist/sol-browser 2>/dev/null || ls -d obj-*/dist/firefox)"
-cp browser/sol-settings/autoconfig.js "$DIST/defaults/pref/"
-cp browser/sol-settings/sol.cfg "$DIST/"
-cp browser/sol-settings/policies.json "$DIST/distribution/"
-echo "Build terminé : $DIST"
+if [[ "$PLATFORM" == "windows" ]]; then
+  # Installeur NSIS (setup.exe) en plus de l'archive zip.
+  ./mach build installer
+  echo "Installeur : $(ls obj-*/dist/install/sea/*.exe)"
+fi
+echo "Paquet : $(ls obj-*/dist/*.tar.* obj-*/dist/*.zip obj-*/dist/*.dmg 2>/dev/null | head -1)"

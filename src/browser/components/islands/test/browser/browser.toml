@@ -1,0 +1,10 @@
+[DEFAULT]
+prefs = [
+  "sol.islands.mode='tab'",
+  "sol.islands.graceSeconds=0",
+  "privacy.userContext.enabled=true",
+  "permissions.isolateBy.userContext=true",
+]
+support-files = ["file_storage.html"]
+
+["browser_islands_basic.js"]

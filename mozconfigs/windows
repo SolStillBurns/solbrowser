@@ -1,1 +1,5 @@
+# Windows 10/11 x64. Build depuis le terminal MozillaBuild ; mach bootstrap installe la chaîne clang-cl.
 ac_add_options --target=x86_64-pc-windows-msvc
+# Pas d'agent « navigateur par défaut » (il envoie de la télémétrie) ni de service de maintenance Mozilla.
+ac_add_options --disable-default-browser-agent
+ac_add_options --disable-maintenance-service

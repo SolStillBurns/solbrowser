@@ -1,0 +1,9 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Îlots : page de test</title>
+<script>
+  // Lit puis écrit un cookie et une entrée localStorage, et expose ce qu'elle a trouvé.
+  window.found = { cookie: document.cookie, storage: localStorage.getItem("sol") };
+  document.cookie = "sol=present; SameSite=Lax";
+  localStorage.setItem("sol", "present");
+</script>

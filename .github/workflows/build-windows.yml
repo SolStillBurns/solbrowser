@@ -1,0 +1,33 @@
+name: Build Windows
+
+on:
+  # Lancement manuel uniquement : un build complet de Firefox prend plusieurs heures de runner
+  # (et les minutes Windows comptent double sur un dépôt privé).
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: MozillaBuild
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://ftp.mozilla.org/pub/mozilla/libraries/win32/MozillaBuildSetup-Latest.exe -OutFile mb.exe
+          Start-Process -Wait -FilePath .\mb.exe -ArgumentList '/S'
+
+      - name: Sources Firefox et build
+        shell: cmd
+        run: |
+          C:\mozilla-build\start-shell.bat -c "cd \"$(cygpath -u '%GITHUB_WORKSPACE%')\" && scripts/fetch.sh && scripts/build.sh windows"
+
+      - name: Installeur
+        uses: actions/upload-artifact@v4
+        with:
+          name: sol-browser-windows-x64
+          path: |
+            build/firefox-*/obj-*/dist/install/sea/*.exe
+            build/firefox-*/obj-*/dist/*.zip
+          if-no-files-found: error

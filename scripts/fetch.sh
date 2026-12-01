@@ -3,33 +3,32 @@
 # Usage : scripts/fetch.sh [--latest]
 # --latest (ou un champ firefox vide) met d'abord version.json à jour avec la dernière version stable.
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+source "$(dirname "$0")/common.sh"
 cd "$ROOT"
 
-if [[ "${1:-}" == "--latest" || -z "$(jq -r .firefox version.json)" ]]; then
-  latest="$(curl -fsSL https://product-details.mozilla.org/1.0/firefox_versions.json | jq -r .LATEST_FIREFOX_VERSION)"
+if [[ "${1:-}" == "--latest" || -z "$(firefox_version)" ]]; then
+  latest="$(json latest-firefox)"
   echo "Dernière version stable : $latest"
-  jq --arg v "$latest" '.firefox = $v | .sha256 = ""' version.json > version.json.tmp && mv version.json.tmp version.json
+  json set version.json firefox "$latest"
+  json set version.json sha256 ""
 fi
 
-VERSION="$(jq -r .firefox version.json)"
-EXPECTED="$(jq -r .sha256 version.json)"
-BASE="https://archive.mozilla.org/pub/firefox/releases/${VERSION}/source"
+VERSION="$(firefox_version)"
+EXPECTED="$(json get version.json sha256)"
+BASE="https://archive.mozilla.org/pub/firefox/releases/${VERSION}"
 TARBALL="firefox-${VERSION}.source.tar.xz"
 
 mkdir -p build
 if [[ ! -f "build/${TARBALL}" ]]; then
-  curl -fL --retry 3 -o "build/${TARBALL}" "${BASE}/${TARBALL}"
+  curl -fL --retry 3 -o "build/${TARBALL}" "${BASE}/source/${TARBALL}"
 fi
 
-ACTUAL="$(sha256sum "build/${TARBALL}" | cut -d' ' -f1)"
 if [[ -z "$EXPECTED" ]]; then
-  # Premier téléchargement d'une version : on vérifie contre la liste SHA256SUMS de Mozilla, puis on fige la somme.
-  curl -fsSL "https://archive.mozilla.org/pub/firefox/releases/${VERSION}/SHA256SUMS" \
-    | grep " source/${TARBALL}\$" | cut -d' ' -f1 > build/expected.sha256
-  EXPECTED="$(cat build/expected.sha256)"
-  jq --arg s "$EXPECTED" '.sha256 = $s' version.json > version.json.tmp && mv version.json.tmp version.json
+  # Première fois pour cette version : on vérifie contre SHA256SUMS de Mozilla, puis on fige la somme.
+  EXPECTED="$(curl -fsSL "${BASE}/SHA256SUMS" | grep " source/${TARBALL}\$" | cut -d' ' -f1)"
+  json set version.json sha256 "$EXPECTED"
 fi
+ACTUAL="$(sha256sum "build/${TARBALL}" | cut -d' ' -f1)"
 if [[ "$ACTUAL" != "$EXPECTED" ]]; then
   echo "Somme de contrôle invalide pour ${TARBALL}" >&2
   exit 1

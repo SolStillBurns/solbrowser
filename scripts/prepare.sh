@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Applique patches/series, copie src/ et settings/ dans l'arbre Firefox, choisit le mozconfig.
-# Usage : scripts/prepare.sh <linux|macos|windows>
+# Applique patches/series, copie src/ dans l'arbre Firefox, branche nos composants, choisit le mozconfig.
+# Usage : scripts/prepare.sh <linux|windows|macos>
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-PLATFORM="${1:?plateforme : linux, macos ou windows}"
-VERSION="$(jq -r .firefox "$ROOT/version.json")"
-SRC="$ROOT/build/firefox-${VERSION}"
+source "$(dirname "$0")/common.sh"
+PLATFORM="${1:?plateforme : linux, windows ou macos}"
+SRC="$(firefox_src)"
 [[ -d "$SRC" ]] || { echo "Lancer d'abord scripts/fetch.sh" >&2; exit 1; }
+[[ -f "$ROOT/mozconfigs/$PLATFORM" ]] || { echo "Plateforme inconnue : $PLATFORM" >&2; exit 1; }
 
 cd "$SRC"
 while read -r patch; do
@@ -15,18 +15,52 @@ while read -r patch; do
   patch -p1 --forward --no-backup-if-mismatch < "$ROOT/patches/$patch"
 done < "$ROOT/patches/series"
 
-# Fichiers ajoutés tels quels (nouveaux composants, branding).
+# Fichiers ajoutés tels quels (îlots, réglages, branding).
 cp -r "$ROOT/src/." "$SRC/"
+rm -f "$SRC/.gitkeep"
 
-# Réglages verrouillés : autoconfig + policies, embarqués dans le paquet final.
-mkdir -p "$SRC/browser/app/profile" "$SRC/browser/sol-settings"
-cp "$ROOT/settings/sol.cfg" "$SRC/browser/sol-settings/"
-cp "$ROOT/settings/autoconfig.js" "$SRC/browser/sol-settings/"
-cp "$ROOT/settings/policies.json" "$SRC/browser/sol-settings/"
+# Branchements, édités par script plutôt que par patch : plus robuste aux mises à jour de Firefox.
+need() { [[ -f "$1" ]] || { echo "Fichier Firefox introuvable : $1 (adapter prepare.sh)" >&2; exit 1; }; }
+add_line() { grep -qxF "$2" "$1" || echo "$2" >> "$1"; }
 
+need browser/components/moz.build
+add_line browser/components/moz.build 'DIRS += ["islands"]'
+
+need browser/components/BrowserComponents.manifest
+add_line browser/components/BrowserComponents.manifest \
+  'category browser-before-ui-startup resource:///modules/IslandsService.sys.mjs IslandsService.init'
+add_line browser/components/BrowserComponents.manifest \
+  'category browser-window-delayed-startup resource:///modules/IslandsService.sys.mjs IslandsService.onWindowReady'
+
+need browser/moz.build
+add_line browser/moz.build 'DIRS += ["sol-settings"]'
+
+need browser/installer/package-manifest.in
+if ! grep -q '^\[sol\]' browser/installer/package-manifest.in; then
+  cat >> browser/installer/package-manifest.in <<'MANIFEST'
+
+[sol]
+@BINPATH@/sol.cfg
+@BINPATH@/defaults/pref/autoconfig.js
+@BINPATH@/distribution/policies.json
+MANIFEST
+fi
+
+# Branding Sol : copie du branding « unofficial » avec nos noms (les icônes viendront plus tard).
+need browser/branding/unofficial/configure.sh
+rm -rf browser/branding/sol
+cp -r browser/branding/unofficial browser/branding/sol
+cp "$ROOT/branding/brand.ftl" browser/branding/sol/locales/en-US/brand.ftl
+cp "$ROOT/branding/brand.properties" browser/branding/sol/locales/en-US/brand.properties
+add_line browser/branding/sol/configure.sh 'MOZ_APP_DISPLAYNAME="Sol Browser"'
+if [[ -f browser/branding/sol/branding.nsi ]]; then
+  sed -i -E \
+    -e 's/^(!define (BrandFullNameInternal|BrandShortName|BrandFullName)) .*/\1 "Sol Browser"/' \
+    -e 's/^(!define CompanyName) .*/\1 "Sol"/' \
+    browser/branding/sol/branding.nsi
+fi
 
 cat "$ROOT/mozconfigs/common" "$ROOT/mozconfigs/$PLATFORM" > "$SRC/mozconfig"
 
-# Vérifie que les prefs Firefox qu'on règle existent encore dans cette version.
 "$ROOT/scripts/check-prefs.sh" "$SRC"
 echo "Arbre prêt : $SRC"

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Signale les prefs Firefox réglées dans settings/sol.cfg qui n'existent plus dans l'arbre source.
+# Signale les prefs Firefox réglées dans sol.cfg qui n'existent plus dans l'arbre source.
 # Les prefs propres à Sol (préfixe sol.) sont ignorées.
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SRC="${1:?chemin vers les sources Firefox}"
-CFG="$ROOT/settings/sol.cfg"
+CFG="$ROOT/src/browser/sol-settings/sol.cfg"
 
 list_prefs() {
   # Appels pref("x", ...), lockPref("x", ...), defaultPref("x", ...)
