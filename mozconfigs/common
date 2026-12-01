@@ -3,8 +3,10 @@ ac_add_options --enable-application=browser
 ac_add_options --enable-release
 ac_add_options --enable-optimize
 ac_add_options --disable-debug
-ac_add_options --with-app-name=sol-browser
-ac_add_options --with-app-basename="Sol Browser"
+# Noms techniques sans espace ni tiret (binaire, profil, intégration système) ;
+# le nom affiché « Sol Browser » vient du branding.
+ac_add_options --with-app-name=solbrowser
+ac_add_options --with-app-basename=SolBrowser
 # Branding Sol, généré par scripts/prepare.sh à partir du branding « unofficial » (icônes provisoires).
 ac_add_options --with-branding=browser/branding/sol
 
@@ -12,10 +14,11 @@ ac_add_options --with-branding=browser/branding/sol
 ac_add_options --disable-crashreporter
 ac_add_options --disable-updater
 ac_add_options --disable-tests
-mk_add_options MOZ_TELEMETRY_REPORTING=
-mk_add_options MOZ_DATA_REPORTING=
+# MOZ_TELEMETRY_REPORTING est désactivé par défaut hors build officiel Mozilla : rien à faire.
 export MOZ_REQUIRE_SIGNING=1
 export MOZ_INCLUDE_SOURCE_INFO=1
 
-# Cache de compilation.
-ac_add_options --with-ccache=sccache
+# Cache de compilation, seulement si sccache est installé (sinon configure échoue).
+if command -v sccache >/dev/null 2>&1; then
+  ac_add_options --with-ccache=sccache
+fi

@@ -40,9 +40,9 @@ if ! grep -q '^\[sol\]' browser/installer/package-manifest.in; then
   cat >> browser/installer/package-manifest.in <<'MANIFEST'
 
 [sol]
-@BINPATH@/sol.cfg
-@BINPATH@/defaults/pref/autoconfig.js
-@BINPATH@/distribution/policies.json
+@RESPATH@/sol.cfg
+@RESPATH@/defaults/pref/autoconfig.js
+@RESPATH@/distribution/policies.json
 MANIFEST
 fi
 
@@ -52,7 +52,13 @@ rm -rf browser/branding/sol
 cp -r browser/branding/unofficial browser/branding/sol
 cp "$ROOT/branding/brand.ftl" browser/branding/sol/locales/en-US/brand.ftl
 cp "$ROOT/branding/brand.properties" browser/branding/sol/locales/en-US/brand.properties
-add_line browser/branding/sol/configure.sh 'MOZ_APP_DISPLAYNAME="Sol Browser"'
+# configure.sh refuse qu'une variable soit définie deux fois : on remplace les lignes existantes.
+sed -i -E \
+  -e 's/^MOZ_APP_DISPLAYNAME=.*/MOZ_APP_DISPLAYNAME="Sol Browser"/' \
+  -e 's/^MOZ_MACBUNDLE_ID=.*/MOZ_MACBUNDLE_ID=solbrowser/' \
+  browser/branding/sol/configure.sh
+grep -q '^MOZ_APP_DISPLAYNAME="Sol Browser"' browser/branding/sol/configure.sh \
+  || { echo "MOZ_APP_DISPLAYNAME non remplacé dans configure.sh" >&2; exit 1; }
 if [[ -f browser/branding/sol/branding.nsi ]]; then
   sed -i -E \
     -e 's/^(!define (BrandFullNameInternal|BrandShortName|BrandFullName)) .*/\1 "Sol Browser"/' \

@@ -18,7 +18,7 @@ const lazy = {};
 ChromeUtils.defineESModuleGetters(lazy, {
   BrowserWindowTracker: "resource:///modules/BrowserWindowTracker.sys.mjs",
   ContextualIdentityService:
-    "resource://gre/modules/ContextualIdentityService.sys.mjs",
+    "moz-src:///toolkit/components/contextualidentity/ContextualIdentityService.sys.mjs",
   PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
   setTimeout: "resource://gre/modules/Timer.sys.mjs",
 });
@@ -132,26 +132,22 @@ export const IslandsService = {
   /* ------------------------------------------------------------------ */
 
   /**
-   * Choisit l'îlot d'un nouvel onglet.
-   * Firefox passe déjà le userContextId de l'onglet parent pour les ouvertures depuis une page
-   * (liens, window.open, popups OAuth) : un id non nul est donc respecté tel quel.
+   * Choisit l'îlot d'un nouvel onglet. Renvoie undefined pour laisser Firefox décider.
+   *
+   * Firefox (Tabbrowser.addTab, version 161) fait déjà hériter l'îlot de l'onglet d'origine quand
+   * userContextId est absent et qu'il y a un onglet ouvreur : window.open (openerBrowser) ou lien
+   * ouvert depuis l'onglet courant (relatedToCurrent, ou referrerInfo avec un référent).
+   * Les liens cliqués dans une page passent déjà le userContextId de leur onglet.
+   * On n'intervient donc que pour les onglets sans origine : Ctrl+T, favoris, liens externes.
    */
   resolveUserContextId(uri, params = {}) {
-    if (!this.enabled) {
-      return params.userContextId ?? 0;
-    }
-    if (params.userContextId) {
+    if (!this.enabled || params.userContextId != null) {
       return params.userContextId;
     }
-    // Ouverture depuis une page (window.open, popup) : l'onglet doit garder exactement les
-    // OriginAttributes de la page ouvrante, sinon window.opener casse. On ne change rien.
-    if (params.openWindowInfo || params.openerBrowser) {
-      return params.userContextId ?? 0;
-    }
-    const owner = params.ownerTab?.linkedBrowser;
-    const ownerId = owner ? Number(owner.getAttribute("usercontextid") || 0) : 0;
-    if (ownerId) {
-      return ownerId;
+    const relatedToCurrent =
+      params.relatedToCurrent ?? !!params.referrerInfo?.originalReferrer;
+    if (params.openWindowInfo || params.openerBrowser || relatedToCurrent) {
+      return undefined; // héritage géré par Firefox
     }
     const pinned = this.pinnedIslandForUrl(uri);
     if (pinned) {
@@ -182,13 +178,14 @@ export const IslandsService = {
     gBrowser._solIslandsWrapped = true;
     const service = this;
     const original = gBrowser.addTab;
+    // Tabbrowser est une classe (Tabbrowser.sys.mjs) : la propriété posée sur l'instance
+    // masque la méthode du prototype, et addTrustedTab / addAdjacentTab passent par this.addTab.
     gBrowser.addTab = function (uriString, params = {}) {
-      if (params.userContextId === undefined || params.userContextId === 0) {
-        // Ne pas toucher aux onglets système (vue de lecture, about:privatebrowsing, etc.)
-        // ni à ceux qui ouvrent un îlot précis demandé par l'utilisateur.
-        if (!params.skipSolIslands) {
-          params.userContextId = service.resolveUserContextId(uriString, params);
-        }
+      if (!params.skipSolIslands && !params.createLazyBrowser) {
+        params = {
+          ...params,
+          userContextId: service.resolveUserContextId(uriString, params),
+        };
       }
       return original.call(this, uriString, params);
     };
@@ -259,9 +256,10 @@ export const IslandsService = {
 
   _reopenTab(win, tab, url, userContextId) {
     const gBrowser = win.gBrowser;
-    const newTab = gBrowser.addTrustedTab(url, {
+    const newTab = gBrowser.addAdjacentTab(tab, url, {
+      triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal(),
       userContextId,
-      index: tab._tPos + 1,
+      tabGroup: tab.group,
       skipSolIslands: true,
     });
     if (gBrowser.selectedTab == tab) {

@@ -1,30 +1,110 @@
-"""Petit utilitaire JSON portable (Linux, macOS, MozillaBuild sous Windows), à la place de jq.
+"""Outils portables (Linux, macOS, MozillaBuild sous Windows) pour version.json et les sources Firefox.
+
+Écrit en Python plutôt qu'en commandes shell : sous Windows, les processus msys2 (tar, sha256sum...)
+plantent parfois au démarrage (« Cannot fork »), alors que Python tourne nativement.
 
   python3 scripts/versiontool.py get <fichier> <clé>
   python3 scripts/versiontool.py set <fichier> <clé> <valeur>
-  python3 scripts/versiontool.py latest-firefox      # dernière version stable publiée par Mozilla
+  python3 scripts/versiontool.py latest-firefox
+  python3 scripts/versiontool.py fetch-source <version.json> <dossier build>
 """
+import hashlib
 import json
+import os
+import shutil
 import sys
+import tarfile
 import urllib.request
+
+ARCHIVE = "https://archive.mozilla.org/pub/firefox/releases"
+
+
+def read(path):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def write(path, data):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
+        f.write("\n")
+
+
+def latest_firefox():
+    url = "https://product-details.mozilla.org/1.0/firefox_versions.json"
+    with urllib.request.urlopen(url) as r:
+        return json.load(r)["LATEST_FIREFOX_VERSION"]
+
+
+def download(url, dest):
+    tmp = dest + ".part"
+    print(f"Téléchargement : {url}", flush=True)
+    with urllib.request.urlopen(url) as r, open(tmp, "wb") as f:
+        shutil.copyfileobj(r, f, length=1024 * 1024)
+    os.replace(tmp, dest)
+
+
+def sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def fetch_source(version_file, build_dir):
+    data = read(version_file)
+    version = data["firefox"]
+    tarball_name = f"firefox-{version}.source.tar.xz"
+    base = f"{ARCHIVE}/{version}"
+    os.makedirs(build_dir, exist_ok=True)
+    tarball = os.path.join(build_dir, tarball_name)
+
+    if not os.path.exists(tarball):
+        download(f"{base}/source/{tarball_name}", tarball)
+
+    expected = data.get("sha256", "")
+    if not expected:
+        # Première fois pour cette version : somme officielle de Mozilla, puis figée dans version.json.
+        with urllib.request.urlopen(f"{base}/SHA256SUMS") as r:
+            for line in r.read().decode().splitlines():
+                digest, _, name = line.partition(" ")
+                if name.strip() == f"source/{tarball_name}":
+                    expected = digest
+                    break
+        if not expected:
+            sys.exit(f"Somme de contrôle introuvable pour {tarball_name}")
+        data["sha256"] = expected
+        write(version_file, data)
+
+    actual = sha256(tarball)
+    if actual != expected:
+        os.remove(tarball)
+        sys.exit(f"Somme de contrôle invalide pour {tarball_name} (fichier supprimé, relancer)")
+
+    target = os.path.join(build_dir, f"firefox-{version}")
+    if os.path.isdir(target):
+        shutil.rmtree(target)
+    print(f"Extraction de {tarball_name}…", flush=True)
+    with tarfile.open(tarball, "r:xz") as tar:
+        tar.extractall(build_dir, filter="tar")
+    if not os.path.isdir(target):
+        sys.exit(f"Dossier attendu absent après extraction : {target}")
+    print(f"Sources prêtes dans {target}")
 
 
 def main(argv):
     cmd = argv[1]
     if cmd == "get":
-        with open(argv[2], encoding="utf-8") as f:
-            print(json.load(f).get(argv[3], ""))
+        print(read(argv[2]).get(argv[3], ""))
     elif cmd == "set":
-        with open(argv[2], encoding="utf-8") as f:
-            data = json.load(f)
+        data = read(argv[2])
         data[argv[3]] = argv[4]
-        with open(argv[2], "w", encoding="utf-8") as f:
-            json.dump(data, f, indent=2)
-            f.write("\n")
+        write(argv[2], data)
     elif cmd == "latest-firefox":
-        url = "https://product-details.mozilla.org/1.0/firefox_versions.json"
-        with urllib.request.urlopen(url) as r:
-            print(json.load(r)["LATEST_FIREFOX_VERSION"])
+        print(latest_firefox())
+    elif cmd == "fetch-source":
+        fetch_source(argv[2], argv[3])
     else:
         sys.exit(f"commande inconnue : {cmd}")
 

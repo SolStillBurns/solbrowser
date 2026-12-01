@@ -7,7 +7,7 @@ PLATFORM="${1:?plateforme : linux, windows ou macos}"
 
 "$ROOT/scripts/prepare.sh" "$PLATFORM"
 cd "$(firefox_src)"
-./mach --no-interactive bootstrap --application-choice browser
+./mach --no-interactive bootstrap --application-choice browser --no-agentic-tools
 ./mach build
 ./mach package
 

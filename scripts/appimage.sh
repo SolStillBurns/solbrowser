@@ -7,39 +7,39 @@ SRC="$(firefox_src)"
 VERSION="$(firefox_version)"
 ARCH="x86_64"
 
-TARBALL="$(ls "$SRC"/obj-*/dist/sol-browser-*.tar.* 2>/dev/null | head -1)"
+TARBALL="$(ls "$SRC"/obj-*/dist/solbrowser-*.tar.* 2>/dev/null | head -1)"
 [[ -n "$TARBALL" ]] || { echo "Paquet Linux introuvable : lancer d'abord scripts/build.sh linux" >&2; exit 1; }
 
 WORK="$ROOT/build/appimage"
 APPDIR="$WORK/SolBrowser.AppDir"
 rm -rf "$WORK" && mkdir -p "$APPDIR/usr/lib"
-tar -xf "$TARBALL" -C "$APPDIR/usr/lib"        # donne usr/lib/sol-browser/
+tar -xf "$TARBALL" -C "$APPDIR/usr/lib"        # donne usr/lib/solbrowser/
 
 # Point d'entrée de l'AppImage.
 cat > "$APPDIR/AppRun" <<'APPRUN'
 #!/bin/sh
 HERE="$(dirname "$(readlink -f "$0")")"
-exec "$HERE/usr/lib/sol-browser/sol-browser" "$@"
+exec "$HERE/usr/lib/solbrowser/solbrowser" "$@"
 APPRUN
 chmod +x "$APPDIR/AppRun"
 
 # Entrée de menu et icône.
-cat > "$APPDIR/sol-browser.desktop" <<'DESKTOP'
+cat > "$APPDIR/solbrowser.desktop" <<'DESKTOP'
 [Desktop Entry]
 Type=Application
 Name=Sol Browser
 GenericName=Navigateur web
 Comment=Navigateur centré sur la vie privée
-Exec=sol-browser %u
-Icon=sol-browser
+Exec=solbrowser %u
+Icon=solbrowser
 Terminal=false
 Categories=Network;WebBrowser;
 MimeType=text/html;text/xml;application/xhtml+xml;x-scheme-handler/http;x-scheme-handler/https;
-StartupWMClass=sol-browser
+StartupWMClass=solbrowser
 DESKTOP
-ICON="$(ls "$APPDIR"/usr/lib/sol-browser/browser/chrome/icons/default/default128.png 2>/dev/null | head -1)"
+ICON="$(ls "$APPDIR"/usr/lib/solbrowser/browser/chrome/icons/default/default128.png 2>/dev/null | head -1)"
 [[ -n "$ICON" ]] || { echo "Icône introuvable dans le paquet" >&2; exit 1; }
-cp "$ICON" "$APPDIR/sol-browser.png"
+cp "$ICON" "$APPDIR/solbrowser.png"
 
 # appimagetool : téléchargé une fois dans build/.
 TOOL="$ROOT/build/appimagetool-${ARCH}.AppImage"
