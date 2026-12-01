@@ -28,15 +28,12 @@ jobs:
       - name: Dépendances
         run: sudo apt-get update && sudo apt-get install -y xz-utils patch curl python3
 
-      - name: sccache
-        uses: mozilla-actions/sccache-action@v0.0.6
-
       - name: Sources Firefox
         run: scripts/fetch.sh
 
+      # Sans sccache : il plantait en lançant clang dans l'environnement GitHub,
+      # et un cache n'aide pas pour des builds lancés rarement.
       - name: Build
-        env:
-          SCCACHE_GHA_ENABLED: "true"
         run: scripts/build.sh linux
 
       - name: AppImage et archive

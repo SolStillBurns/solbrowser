@@ -18,7 +18,8 @@ ac_add_options --disable-tests
 export MOZ_REQUIRE_SIGNING=1
 export MOZ_INCLUDE_SOURCE_INFO=1
 
-# Cache de compilation, seulement si sccache est installé (sinon configure échoue).
-if command -v sccache >/dev/null 2>&1; then
+# Cache de compilation : désactivé par défaut (sccache plantait en CI).
+# Pour l'activer sur ta machine : SOL_SCCACHE=1 scripts/build.sh <plateforme>
+if [ -n "$SOL_SCCACHE" ] && command -v sccache >/dev/null 2>&1; then
   ac_add_options --with-ccache=sccache
 fi
