@@ -1,0 +1,38 @@
+name: Build Linux
+
+on:
+  # Lancement manuel uniquement : un build complet de Firefox prend plusieurs heures de runner.
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Libérer de l'espace disque
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - name: Dépendances
+        run: sudo apt-get update && sudo apt-get install -y jq xz-utils patch curl python3
+
+      - name: sccache
+        uses: mozilla-actions/sccache-action@v0.0.6
+
+      - name: Sources Firefox
+        run: scripts/fetch.sh
+
+      - name: Build
+        env:
+          SCCACHE_GHA_ENABLED: "true"
+        run: scripts/build.sh linux
+
+      - name: Paquet
+        uses: actions/upload-artifact@v4
+        with:
+          name: sol-browser-linux-x86_64
+          path: build/firefox-*/obj-*/dist/*.tar.*
+          if-no-files-found: error
