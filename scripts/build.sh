@@ -19,10 +19,11 @@ cd "$(firefox_src)"
 ./mach --no-interactive bootstrap --application-choice browser --no-agentic-tools
 # Nombre de compilations en parallèle : SOL_JOBS si fourni, sinon calculé d'après la mémoire
 # (2,5 Go par tâche, un cœur laissé libre) pour que la machine reste utilisable pendant le build.
-read -r AUTO_JOBS CPUS MEM_GB < <("$PYTHON" -I "$ROOT/scripts/versiontool.py" auto-jobs)
+read -r AUTO_JOBS CPUS MEM_GB AUTO_CARGO < <("$PYTHON" -I "$ROOT/scripts/versiontool.py" auto-jobs)
 JOBS="${SOL_JOBS:-$AUTO_JOBS}"
-echo "[sol] $CPUS cœurs, $MEM_GB Go de mémoire : $JOBS compilations en parallèle (SOL_JOBS pour changer)"
-export CARGO_BUILD_JOBS="$JOBS"
+CARGO_JOBS="${SOL_CARGO_JOBS:-$(( AUTO_CARGO < JOBS ? AUTO_CARGO : JOBS ))}"
+echo "[sol] $CPUS cœurs, $MEM_GB Go de mémoire : $JOBS compilations en parallèle, dont $CARGO_JOBS pour Rust (SOL_JOBS, SOL_CARGO_JOBS pour changer)"
+export CARGO_BUILD_JOBS="$CARGO_JOBS"
 export MOZ_PARALLEL_BUILD="$JOBS"
 BUILD_ARGS=(-j "$JOBS")
 # Sous Linux et macOS : priorité basse (processeur et disque), le reste du système reste fluide.

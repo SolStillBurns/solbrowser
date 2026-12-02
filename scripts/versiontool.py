@@ -165,7 +165,9 @@ def main(argv):
         fetch_source(argv[2], argv[3])
     elif cmd == "auto-jobs":
         jobs, cpus, mem = auto_jobs()
-        print(f"{jobs} {cpus} {mem:.1f}")
+        # Rust : certaines bibliothèques (firefox-on-glean, gkrust) prennent 4 à 6 Go chacune.
+        cargo = max(1, min(jobs, int(max(mem - 2, 1) // 5)))
+        print(f"{jobs} {cpus} {mem:.1f} {cargo}")
     elif cmd == "hash-inputs":
         print(hash_inputs(argv[2], argv[3:]))
     else:
