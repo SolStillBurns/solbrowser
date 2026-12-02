@@ -150,6 +150,7 @@ def main():
     ico("firefox.ico", [16, 32, 48, 256])
     ico("firefox64.ico", [16, 32, 48, 64])
     ico("document.ico", [16, 32, 48, 256])
+    ico("document_pdf.ico", [16, 32, 48, 256])
     ico("newtab.ico", [16, 32])
     ico("newwindow.ico", [16, 32])
     ico("pbmode.ico", [16, 32, 48, 256], private=True)
