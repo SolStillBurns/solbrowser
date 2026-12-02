@@ -1,0 +1,4 @@
+browser.jar:
+    content/browser/sol/aboutSol.html (content/aboutSol.html)
+    content/browser/sol/aboutSol.css (content/aboutSol.css)
+    content/browser/sol/aboutSol.js (content/aboutSol.js)

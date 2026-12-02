@@ -26,6 +26,23 @@ add_line() { grep -qxF "$2" "$1" || echo "$2" >> "$1"; }
 need browser/components/moz.build
 add_line browser/components/moz.build 'DIRS += ["islands"]'
 
+add_line browser/components/moz.build 'DIRS += ["sol"]'
+
+# Page about:sol (vie privée) : déclarée comme about:policies.
+need browser/components/about/AboutRedirector.cpp
+if ! grep -q '{"sol", ' browser/components/about/AboutRedirector.cpp; then
+  sed -i -E 's|^( *)\{"policies", |\1{"sol", "chrome://browser/content/sol/aboutSol.html",\n\1 nsIAboutModule::ALLOW_SCRIPT \| nsIAboutModule::IS_SECURE_CHROME_UI},\n\1{"policies", |' \
+    browser/components/about/AboutRedirector.cpp
+  grep -q '{"sol", ' browser/components/about/AboutRedirector.cpp \
+    || { echo "Entrée about:sol non ajoutée dans AboutRedirector.cpp" >&2; exit 1; }
+fi
+need browser/components/about/components.conf
+if ! grep -q "^    'sol',$" browser/components/about/components.conf; then
+  sed -i "s/^    'settings',\$/    'settings',\n    'sol',/" browser/components/about/components.conf
+  grep -q "^    'sol',$" browser/components/about/components.conf \
+    || { echo "Page sol non ajoutée dans about/components.conf" >&2; exit 1; }
+fi
+
 need browser/components/BrowserComponents.manifest
 add_line browser/components/BrowserComponents.manifest \
   'category browser-before-ui-startup resource:///modules/IslandsService.sys.mjs IslandsService.init'

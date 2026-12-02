@@ -2,7 +2,8 @@
 
 Navigateur centré sur la vie privée, basé sur Firefox (Gecko), inspiré de LibreWolf mais plus modelable.
 
-- Zéro télémétrie, uBlock Origin intégré, effacement à la fermeture
+- Zéro télémétrie, vérifiable dans `about:sol` (chaque réglage y est lu en direct), uBlock Origin intégré, effacement à la fermeture
+- DuckDuckGo comme moteur de recherche par défaut
 - Profils de vie privée en un clic : Équilibré, Strict (par défaut), Paranoïa
 - **Îlots** : chaque onglet a ses propres cookies, stockage, cache et connexions, effacés à sa fermeture
 - Fenêtre Tor à la demande (prévu)

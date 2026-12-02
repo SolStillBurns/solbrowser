@@ -1,0 +1,7 @@
+# -*- Mode: python -*-
+# Sol Browser : pages et interface propres à Sol (about:sol, etc.).
+
+with Files("**"):
+    BUG_COMPONENT = ("Firefox", "General")
+
+JAR_MANIFESTS += ["jar.mn"]

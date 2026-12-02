@@ -7,13 +7,17 @@
     "DisableDefaultBrowserAgent": true,
     "DontCheckDefaultBrowser": true,
     "DisableAppUpdate": true,
-    "OverrideFirstRunPage": "",
+    "OverrideFirstRunPage": "about:sol",
     "OverridePostUpdatePage": "",
     "FirefoxHome": {
       "SponsoredTopSites": false,
       "SponsoredPocket": false,
       "Pocket": false,
       "Locked": false
+    },
+    "SearchEngines": {
+      "Default": "DuckDuckGo",
+      "DefaultPrivate": "DuckDuckGo"
     },
     "ExtensionSettings": {
       "uBlock0@raymondhill.net": {

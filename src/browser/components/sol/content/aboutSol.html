@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src chrome:; object-src 'none'">
+  <meta name="color-scheme" content="dark">
+  <title>Sol Browser · Vie privée</title>
+  <link rel="stylesheet" href="chrome://browser/content/sol/aboutSol.css">
+  <script src="chrome://browser/content/sol/aboutSol.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>Sol Browser</h1>
+    <p class="lead">Ce que ton navigateur envoie, et ce qu'il n'envoie pas. Chaque ligne est
+    lue en direct dans les réglages de ce navigateur, au moment où tu ouvres cette page.</p>
+  </header>
+
+  <section>
+    <h2>Coupé</h2>
+    <p class="hint">Ces envois existent dans Firefox. Dans Sol, ils sont désactivés ou retirés de la compilation.</p>
+    <table id="off"></table>
+  </section>
+
+  <section>
+    <h2>Ce qui sort encore, et pourquoi</h2>
+    <p class="hint">Un navigateur ne peut pas fonctionner sans aucune connexion. Voici celles qui restent,
+    sans compter les sites que tu visites. Comme pour toute connexion, ces serveurs voient ton adresse IP.</p>
+    <table id="still"></table>
+  </section>
+
+  <footer>
+    <p>Pour vérifier par toi-même : <code>about:config</code> affiche chaque réglage cité ici,
+    et <code>about:telemetry</code> doit indiquer que l'envoi est désactivé.</p>
+  </footer>
+</body>
+</html>

@@ -5,10 +5,14 @@ set -euo pipefail
 source "$(dirname "$0")/common.sh"
 PLATFORM="${1:?plateforme : linux, windows ou macos}"
 
-# Préparation une seule fois par arbre de sources (le build peut être relancé en plusieurs morceaux).
-if [[ ! -f "$(firefox_src)/.sol-prepared" ]]; then
+# Préparation refaite seulement si nos fichiers (src/, réglages, mozconfigs, branding, patches)
+# ont changé depuis la dernière fois : le build reste incrémental après un « git pull ».
+INPUTS_HASH="$(cd "$ROOT" && find src mozconfigs branding patches scripts/prepare.sh -type f -print0 \
+  | sort -z | xargs -0 cat | sha256sum | cut -d' ' -f1)-$PLATFORM"
+STAMP="$(firefox_src)/.sol-prepared"
+if [[ "$(cat "$STAMP" 2>/dev/null)" != "$INPUTS_HASH" ]]; then
   "$ROOT/scripts/prepare.sh" "$PLATFORM"
-  touch "$(firefox_src)/.sol-prepared"
+  echo "$INPUTS_HASH" > "$STAMP"
 fi
 cd "$(firefox_src)"
 ./mach --no-interactive bootstrap --application-choice browser --no-agentic-tools
