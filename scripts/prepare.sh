@@ -102,6 +102,21 @@ MANIFEST
 fi
 add_line browser/installer/package-manifest.in '@RESPATH@/tor/*'
 
+# Noms de fonctions affichés : « Sol » à la place de « Firefox » (les mentions vraies de Mozilla,
+# comme le magasin de certificats ou les règles des extensions, restent telles quelles).
+BRANDINGS=toolkit/locales/en-US/toolkit/branding/brandings.ftl
+need "$BRANDINGS"
+sed -i -E \
+  -e 's/^-screenshots-brand-name = .*/-screenshots-brand-name = Sol Screenshots/' \
+  -e 's/^-translations-brand-name = .*/-translations-brand-name = Sol Translations/' \
+  -e 's/^-firefox-suggest-brand-name = .*/-firefox-suggest-brand-name = Sol Suggest/' \
+  -e 's/^-firefox-home-brand-name = .*/-firefox-home-brand-name = Sol Home/' \
+  -e 's/^-firefoxview-brand-name = .*/-firefoxview-brand-name = Sol View/' \
+  -e 's/^-firefoxlabs-brand-name = .*/-firefoxlabs-brand-name = Sol Labs/' \
+  "$BRANDINGS"
+grep -q '^-firefox-home-brand-name = Sol Home$' "$BRANDINGS" \
+  || { echo "brandings.ftl non modifié (adapter prepare.sh)" >&2; exit 1; }
+
 # Branding Sol : base « unofficial », puis nos noms et nos images (branding/sol, générées par make-branding.py).
 need browser/branding/unofficial/configure.sh
 rm -rf browser/branding/sol
