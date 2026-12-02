@@ -13,3 +13,6 @@ browser.jar:
     content/browser/sol/aboutAccueil.html (content/aboutAccueil.html)
     content/browser/sol/aboutAccueil.css (content/aboutAccueil.css)
     content/browser/sol/aboutAccueil.js (content/aboutAccueil.js)
+    content/browser/sol/aboutIlots.html (content/aboutIlots.html)
+    content/browser/sol/aboutIlots.js (content/aboutIlots.js)
+    content/browser/sol/solNav.js (content/solNav.js)

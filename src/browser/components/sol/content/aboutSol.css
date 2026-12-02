@@ -36,3 +36,31 @@ td.state { width: 7em; font-weight: 600; white-space: nowrap; }
 code { color: var(--sol-gold); font-size: 13px; }
 footer { margin-top: 40px; color: var(--sol-muted); }
 a { color: var(--sol-gold); }
+
+/* Navigation du Centre Sol */
+.sol-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: -24px 0 32px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--sol-line);
+}
+.sol-nav a {
+  padding: 5px 12px;
+  border-radius: 8px;
+  color: var(--sol-muted);
+  text-decoration: none;
+}
+.sol-nav a:hover { color: var(--sol-text); background: var(--sol-panel); }
+.sol-nav a[aria-current="page"] { color: var(--sol-gold); background: var(--sol-panel); }
+.sol-nav .sol-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-end: 12px;
+  color: var(--sol-text);
+  font-weight: 600;
+}
+.sol-nav .sol-brand img { width: 26px; height: 26px; }

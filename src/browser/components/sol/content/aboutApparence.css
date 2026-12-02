@@ -23,3 +23,8 @@ button[aria-pressed="true"] {
 #user-themes li:first-child { border-top: none; }
 #user-themes label { display: flex; gap: 10px; align-items: center; cursor: pointer; }
 #user-themes .empty { color: var(--sol-muted); }
+#pinned { list-style: none; padding: 0; margin: 12px 0 0; background: var(--sol-panel); border-radius: 10px; }
+#pinned li { padding: 10px 14px; border-top: 1px solid var(--sol-line); }
+#pinned li:first-child { border-top: none; }
+#pinned .pinned-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+#pinned .empty { color: var(--sol-muted); }

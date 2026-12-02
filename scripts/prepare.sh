@@ -49,6 +49,7 @@ add_about sol aboutSol.html
 add_about apparence aboutApparence.html
 add_about tor aboutTor.html
 add_about accueil aboutAccueil.html
+add_about ilots aboutIlots.html
 
 need browser/components/BrowserComponents.manifest
 add_line browser/components/BrowserComponents.manifest \
