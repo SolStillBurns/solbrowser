@@ -8,6 +8,7 @@ plantent parfois au démarrage (« Cannot fork »), alors que Python tourne nati
   python3 scripts/versiontool.py latest-firefox
   python3 scripts/versiontool.py fetch-source <version.json> <dossier build>
   python3 scripts/versiontool.py hash-inputs <racine> <chemin>...
+  python3 scripts/versiontool.py auto-jobs
 """
 import hashlib
 import json
@@ -118,6 +119,38 @@ def hash_inputs(root, paths):
     return h.hexdigest()
 
 
+def total_memory_gb():
+    if sys.platform == "win32":
+        import ctypes
+
+        class MemStatus(ctypes.Structure):
+            _fields_ = [
+                ("dwLength", ctypes.c_ulong), ("dwMemoryLoad", ctypes.c_ulong),
+                ("ullTotalPhys", ctypes.c_ulonglong), ("ullAvailPhys", ctypes.c_ulonglong),
+                ("ullTotalPageFile", ctypes.c_ulonglong), ("ullAvailPageFile", ctypes.c_ulonglong),
+                ("ullTotalVirtual", ctypes.c_ulonglong), ("ullAvailVirtual", ctypes.c_ulonglong),
+                ("ullAvailExtendedVirtual", ctypes.c_ulonglong),
+            ]
+
+        st = MemStatus()
+        st.dwLength = ctypes.sizeof(MemStatus)
+        ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(st))
+        return st.ullTotalPhys / 2**30
+    if sys.platform == "darwin":
+        out = __import__("subprocess").run(["sysctl", "-n", "hw.memsize"], capture_output=True, text=True)
+        return int(out.stdout.strip()) / 2**30
+    return os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE") / 2**30
+
+
+def auto_jobs():
+    """Compilations en parallèle sans saturer la machine : 2,5 Go de mémoire par tâche
+    (Rust et l'édition de liens en demandent beaucoup), et un cœur laissé libre."""
+    cpus = os.cpu_count() or 2
+    mem = total_memory_gb()
+    by_mem = int(max(mem - 2, 1) // 2.5)
+    return max(1, min(cpus - 1, by_mem)), cpus, mem
+
+
 def main(argv):
     cmd = argv[1]
     if cmd == "get":
@@ -130,6 +163,9 @@ def main(argv):
         print(latest_firefox())
     elif cmd == "fetch-source":
         fetch_source(argv[2], argv[3])
+    elif cmd == "auto-jobs":
+        jobs, cpus, mem = auto_jobs()
+        print(f"{jobs} {cpus} {mem:.1f}")
     elif cmd == "hash-inputs":
         print(hash_inputs(argv[2], argv[3:]))
     else:

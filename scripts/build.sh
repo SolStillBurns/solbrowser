@@ -17,11 +17,21 @@ if [[ "$(cat "$STAMP" 2>/dev/null)" != "$INPUTS_HASH" ]]; then
 fi
 cd "$(firefox_src)"
 ./mach --no-interactive bootstrap --application-choice browser --no-agentic-tools
-# SOL_JOBS limite le nombre de compilations en parallèle (utile quand la mémoire est juste).
-BUILD_ARGS=()
-if [[ -n "${SOL_JOBS:-}" ]]; then
-  export CARGO_BUILD_JOBS="$SOL_JOBS"
-  BUILD_ARGS+=(-j "$SOL_JOBS")
+# Nombre de compilations en parallèle : SOL_JOBS si fourni, sinon calculé d'après la mémoire
+# (2,5 Go par tâche, un cœur laissé libre) pour que la machine reste utilisable pendant le build.
+read -r AUTO_JOBS CPUS MEM_GB < <("$PYTHON" -I "$ROOT/scripts/versiontool.py" auto-jobs)
+JOBS="${SOL_JOBS:-$AUTO_JOBS}"
+echo "[sol] $CPUS cœurs, $MEM_GB Go de mémoire : $JOBS compilations en parallèle (SOL_JOBS pour changer)"
+export CARGO_BUILD_JOBS="$JOBS"
+export MOZ_PARALLEL_BUILD="$JOBS"
+BUILD_ARGS=(-j "$JOBS")
+# Sous Linux et macOS : priorité basse (processeur et disque), le reste du système reste fluide.
+NICE=()
+if command -v nice >/dev/null 2>&1 && [[ "$PLATFORM" != "windows" ]]; then
+  NICE=(nice -n 10)
+  if command -v ionice >/dev/null 2>&1; then
+    NICE+=(ionice -c 3)
+  fi
 fi
 # SOL_BUILD_TIMEOUT (secondes) arrête proprement la compilation avant la limite de GitHub,
 # pour que le travail déjà fait soit sauvegardé et repris au lancement suivant.
@@ -33,7 +43,7 @@ if [[ -n "${SOL_BUILD_TIMEOUT:-}" ]]; then
   MONITOR=$!
   trap 'kill $MONITOR 2>/dev/null || true' EXIT
   set +e
-  timeout --signal=INT --kill-after=300 "$SOL_BUILD_TIMEOUT" ./mach build "${BUILD_ARGS[@]}"
+  timeout --signal=INT --kill-after=300 "$SOL_BUILD_TIMEOUT" "${NICE[@]}" ./mach build "${BUILD_ARGS[@]}"
   rc=$?
   set -e
   if [[ $rc -eq 124 || $rc -eq 137 ]]; then
@@ -42,7 +52,7 @@ if [[ -n "${SOL_BUILD_TIMEOUT:-}" ]]; then
   fi
   [[ $rc -eq 0 ]] || exit $rc
 else
-  ./mach build "${BUILD_ARGS[@]}"
+  "${NICE[@]}" ./mach build "${BUILD_ARGS[@]}"
 fi
 # Tor pour la fenêtre Tor : copié dans dist/bin/tor avant l'empaquetage (SOL_NO_TOR=1 pour s'en passer).
 DIST_BIN="$(ls -d obj-*/dist/bin | head -1)"
