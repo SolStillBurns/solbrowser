@@ -47,6 +47,7 @@ add_about() {
 }
 add_about sol aboutSol.html
 add_about apparence aboutApparence.html
+add_about tor aboutTor.html
 
 need browser/components/BrowserComponents.manifest
 add_line browser/components/BrowserComponents.manifest \
@@ -57,6 +58,10 @@ add_line browser/components/BrowserComponents.manifest \
   'category browser-before-ui-startup resource:///modules/SolUI.sys.mjs SolUI.init'
 add_line browser/components/BrowserComponents.manifest \
   'category browser-window-delayed-startup resource:///modules/SolUI.sys.mjs SolUI.onWindowReady'
+add_line browser/components/BrowserComponents.manifest \
+  'category browser-before-ui-startup resource:///modules/SolTor.sys.mjs SolTor.init'
+add_line browser/components/BrowserComponents.manifest \
+  'category browser-window-delayed-startup resource:///modules/SolTor.sys.mjs SolTor.onWindowReady'
 
 # Thème Sol intégré (noir, feu, or) : fichiers dans browser.jar et entrée dans la liste des thèmes intégrés.
 # La version doit rester égale à celle de src/browser/themes/addons/sol/manifest.json.
@@ -95,6 +100,7 @@ if ! grep -q '^\[sol\]' browser/installer/package-manifest.in; then
 @RESPATH@/distribution/policies.json
 MANIFEST
 fi
+add_line browser/installer/package-manifest.in '@RESPATH@/tor/*'
 
 # Branding Sol : base « unofficial », puis nos noms et nos images (branding/sol, générées par make-branding.py).
 need browser/branding/unofficial/configure.sh

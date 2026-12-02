@@ -1,0 +1,12 @@
+h1 { background: linear-gradient(90deg, #b9a6ff, #7d4cdb); -webkit-background-clip: text; background-clip: text; }
+.status { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; background: var(--sol-panel); padding: 14px; border-radius: 10px; }
+#phase { font-weight: 600; }
+#phase.ready { color: var(--sol-ok); }
+#phase.error, #phase.missing { color: var(--sol-fire); }
+progress { flex: 1 1 200px; accent-color: #9b77ff; }
+.actions { display: flex; gap: 12px; align-items: center; margin: 16px 0; }
+button { font: inherit; color: var(--sol-text); background: var(--sol-panel); border: 1px solid #7d4cdb; border-radius: 8px; padding: 6px 14px; cursor: pointer; }
+button:hover { background: #2a1f45; }
+pre { white-space: pre-wrap; font-size: 12px; color: var(--sol-muted); background: var(--sol-panel); padding: 10px; border-radius: 8px; max-height: 300px; overflow: auto; }
+li { margin: 6px 0; }
+.warn-box { border-left: 3px solid var(--sol-fire); padding: 8px 14px; background: var(--sol-panel); border-radius: 6px; }

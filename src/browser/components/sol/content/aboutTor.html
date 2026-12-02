@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src chrome:; object-src 'none'">
+  <meta name="color-scheme" content="dark">
+  <title>Sol Browser · Tor</title>
+  <link rel="stylesheet" href="chrome://browser/content/sol/aboutSol.css">
+  <link rel="stylesheet" href="chrome://browser/content/sol/aboutTor.css">
+  <script src="chrome://browser/content/sol/aboutTor.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>Fenêtre Tor</h1>
+    <p class="lead" id="lead"></p>
+  </header>
+
+  <!-- Instance Tor : état de la connexion. -->
+  <section id="tor-instance" hidden>
+    <div class="status">
+      <span id="phase"></span>
+      <progress id="progress" max="100" value="0"></progress>
+      <span id="summary" class="detail"></span>
+    </div>
+    <div class="actions">
+      <button id="new-identity">Nouvelle identité</button>
+      <a id="check" href="https://check.torproject.org/">Vérifier que je passe par Tor</a>
+    </div>
+    <details>
+      <summary>Journal de Tor</summary>
+      <pre id="log"></pre>
+    </details>
+  </section>
+
+  <!-- Sol normal : ouvrir la fenêtre Tor. -->
+  <section id="normal-instance" hidden>
+    <div class="actions">
+      <button id="open-tor">Ouvrir une fenêtre Tor</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Ce que fait la fenêtre Tor</h2>
+    <ul>
+      <li>C'est une instance séparée de Sol, avec son propre profil : elle ne partage ni cookies,
+        ni historique, ni connexions avec tes fenêtres normales.</li>
+      <li>Toutes ses connexions passent par le réseau Tor, y compris les requêtes DNS.
+        Si Tor n'est pas prêt, rien ne sort : il n'y a jamais de repli en connexion directe.</li>
+      <li>Chaque site reçoit ses propres circuits Tor : deux sites ne te voient pas sortir par le même relais.</li>
+      <li>Rien n'est gardé : navigation privée permanente, WebRTC coupé, protection contre l'empreinte activée.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Ce qu'elle ne fait pas</h2>
+    <p class="warn-box">La fenêtre Tor de Sol n'est pas Tor Browser. Son empreinte (la façon dont le navigateur
+    se présente aux sites) n'est pas identique à celle de Tor Browser : un site attentif peut la distinguer
+    des autres utilisateurs de Tor. Si ta sécurité ou ta liberté en dépend (journalisme, militantisme,
+    pays où Tor est surveillé), utilise <a href="https://www.torproject.org/download/">Tor Browser</a>.</p>
+  </section>
+</body>
+</html>

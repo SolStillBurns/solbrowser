@@ -26,3 +26,16 @@
   overflow: clip;
   box-shadow: 0 0 0 1px rgba(246, 196, 83, 0.12);
 }
+
+/* Bouton « Fenêtre Tor ». */
+#sol-tor-button {
+  list-style-image: url("chrome://browser/content/sol/tor.svg");
+}
+
+/* Fenêtres de l'instance Tor : liseré violet, reconnaissable d'un coup d'œil. */
+:root[sol-tor] #navigator-toolbox {
+  border-top: 3px solid #7d4cdb;
+}
+:root[sol-tor] .tab-background[selected] {
+  outline: 1px solid #9b77ff;
+}

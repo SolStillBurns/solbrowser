@@ -43,6 +43,15 @@ if [[ -n "${SOL_BUILD_TIMEOUT:-}" ]]; then
 else
   ./mach build "${BUILD_ARGS[@]}"
 fi
+# Tor pour la fenêtre Tor : copié dans dist/bin/tor avant l'empaquetage (SOL_NO_TOR=1 pour s'en passer).
+DIST_BIN="$(ls -d obj-*/dist/bin | head -1)"
+TOR_OUT="$DIST_BIN/tor"
+if [[ "${SOL_NO_TOR:-}" == "1" || ! "$PLATFORM" =~ ^(windows|linux)$ ]]; then
+  rm -rf "$TOR_OUT" && mkdir -p "$TOR_OUT"
+  echo "Tor n'est pas inclus dans cette version de Sol." > "$TOR_OUT/LISEZMOI.txt"
+else
+  "$PYTHON" -I "$ROOT/scripts/tortool.py" fetch "$PLATFORM" "$ROOT/version.json" "$ROOT/build/tor" "$TOR_OUT"
+fi
 ./mach package
 
 if [[ "$PLATFORM" == "windows" ]]; then

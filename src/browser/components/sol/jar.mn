@@ -6,3 +6,7 @@ browser.jar:
     content/browser/sol/aboutApparence.css (content/aboutApparence.css)
     content/browser/sol/aboutApparence.js (content/aboutApparence.js)
     content/browser/sol/sol-layout.css (content/sol-layout.css)
+    content/browser/sol/aboutTor.html (content/aboutTor.html)
+    content/browser/sol/aboutTor.css (content/aboutTor.css)
+    content/browser/sol/aboutTor.js (content/aboutTor.js)
+    content/browser/sol/tor.svg (content/tor.svg)
