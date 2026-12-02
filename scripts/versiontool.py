@@ -7,6 +7,7 @@ plantent parfois au démarrage (« Cannot fork »), alors que Python tourne nati
   python3 scripts/versiontool.py set <fichier> <clé> <valeur>
   python3 scripts/versiontool.py latest-firefox
   python3 scripts/versiontool.py fetch-source <version.json> <dossier build>
+  python3 scripts/versiontool.py hash-inputs <racine> <chemin>...
 """
 import hashlib
 import json
@@ -99,6 +100,24 @@ def fetch_source(version_file, build_dir):
     print(f"Sources prêtes dans {target}")
 
 
+def hash_inputs(root, paths):
+    """Empreinte SHA-256 du contenu de tous les fichiers sous `paths` (ordre stable)."""
+    files = []
+    for p in paths:
+        full = os.path.join(root, p)
+        if os.path.isfile(full):
+            files.append(p.replace(os.sep, "/"))
+        for dirpath, _, names in os.walk(full):
+            for n in names:
+                files.append(os.path.relpath(os.path.join(dirpath, n), root).replace(os.sep, "/"))
+    h = hashlib.sha256()
+    for rel in sorted(set(files)):
+        h.update(rel.encode() + b"\0")
+        with open(os.path.join(root, rel), "rb") as f:
+            h.update(f.read())
+    return h.hexdigest()
+
+
 def main(argv):
     cmd = argv[1]
     if cmd == "get":
@@ -111,6 +130,8 @@ def main(argv):
         print(latest_firefox())
     elif cmd == "fetch-source":
         fetch_source(argv[2], argv[3])
+    elif cmd == "hash-inputs":
+        print(hash_inputs(argv[2], argv[3:]))
     else:
         sys.exit(f"commande inconnue : {cmd}")
 

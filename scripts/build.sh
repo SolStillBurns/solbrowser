@@ -7,8 +7,9 @@ PLATFORM="${1:?plateforme : linux, windows ou macos}"
 
 # Préparation refaite seulement si nos fichiers (src/, réglages, mozconfigs, branding, patches)
 # ont changé depuis la dernière fois : le build reste incrémental après un « git pull ».
-INPUTS_HASH="$(cd "$ROOT" && find src mozconfigs branding patches scripts/prepare.sh -type f -print0 \
-  | sort -z | xargs -0 cat | sha256sum | cut -d' ' -f1)-$PLATFORM"
+# Calculé en Python : sous Windows, les pipelines msys (find | xargs | sha256sum) plantent parfois (« cannot fork »).
+INPUTS_HASH="$("$PYTHON" -I "$ROOT/scripts/versiontool.py" hash-inputs "$ROOT" \
+  src mozconfigs branding patches scripts/prepare.sh)-$PLATFORM"
 STAMP="$(firefox_src)/.sol-prepared"
 if [[ "$(cat "$STAMP" 2>/dev/null)" != "$INPUTS_HASH" ]]; then
   "$ROOT/scripts/prepare.sh" "$PLATFORM"
