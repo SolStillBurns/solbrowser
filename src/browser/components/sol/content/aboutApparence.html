@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src chrome:; object-src 'none'">
+  <meta name="color-scheme" content="dark">
+  <title>Sol Browser · Apparence</title>
+  <link rel="stylesheet" href="chrome://browser/content/sol/aboutSol.css">
+  <link rel="stylesheet" href="chrome://browser/content/sol/aboutApparence.css">
+  <script src="chrome://browser/content/sol/aboutApparence.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>Apparence</h1>
+    <p class="lead">Façonne Sol à ta main. Chaque changement s'applique tout de suite, à toutes les fenêtres.</p>
+  </header>
+
+  <section>
+    <h2>Thème</h2>
+    <div class="choices" id="themes"></div>
+  </section>
+
+  <section>
+    <h2>Onglets</h2>
+    <div class="row">
+      <span class="label">Position des onglets</span>
+      <div class="choices" data-pref="sidebar.verticalTabs" data-type="bool">
+        <button data-value="false">En haut</button>
+        <button data-value="true">Verticaux, sur le côté</button>
+      </div>
+    </div>
+    <div class="row" data-show-if="sidebar.verticalTabs">
+      <span class="label">Côté</span>
+      <div class="choices" data-pref="sidebar.position_start" data-type="bool">
+        <button data-value="true">Gauche</button>
+        <button data-value="false">Droite</button>
+      </div>
+    </div>
+    <div class="row" data-show-if="sidebar.verticalTabs">
+      <span class="label">Barre latérale</span>
+      <div class="choices" data-pref="sidebar.visibility" data-type="string">
+        <button data-value="always-show">Toujours dépliée</button>
+        <button data-value="expand-on-hover">Dépliée au survol</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Barres</h2>
+    <div class="row">
+      <span class="label">Densité</span>
+      <div class="choices" data-pref="browser.uidensity" data-type="int">
+        <button data-value="0">Normale</button>
+        <button data-value="1">Compacte</button>
+      </div>
+    </div>
+    <div class="row">
+      <span class="label">Barre d'adresse et boutons</span>
+      <div class="choices" data-pref="sol.ui.autohideNavbar" data-type="bool">
+        <button data-value="false">Toujours visibles</button>
+        <button data-value="true">Masqués, visibles au survol du haut</button>
+      </div>
+    </div>
+    <div class="row">
+      <span class="label">Barre des marque-pages</span>
+      <div class="choices" data-pref="browser.toolbars.bookmarks.visibility" data-type="string">
+        <button data-value="always">Toujours</button>
+        <button data-value="newtab">Nouvel onglet</button>
+        <button data-value="never">Jamais</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Page</h2>
+    <div class="row">
+      <span class="label">Marge autour de la page</span>
+      <div class="choices" data-pref="sol.ui.contentGap" data-type="int">
+        <button data-value="0">Aucune</button>
+        <button data-value="4">Fine</button>
+        <button data-value="8">Moyenne</button>
+        <button data-value="14">Large</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Thèmes CSS personnels</h2>
+    <p class="hint">Dépose des fichiers <code>.css</code> dans ton dossier de thèmes, puis coche ceux à appliquer.
+    Ils modifient l'interface de Sol (comme un userChrome.css), sans toucher aux sites.</p>
+    <div class="actions">
+      <button id="open-folder">Ouvrir le dossier des thèmes</button>
+      <button id="reload-themes">Recharger</button>
+    </div>
+    <ul id="user-themes"></ul>
+  </section>
+</body>
+</html>

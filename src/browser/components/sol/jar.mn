@@ -2,3 +2,7 @@ browser.jar:
     content/browser/sol/aboutSol.html (content/aboutSol.html)
     content/browser/sol/aboutSol.css (content/aboutSol.css)
     content/browser/sol/aboutSol.js (content/aboutSol.js)
+    content/browser/sol/aboutApparence.html (content/aboutApparence.html)
+    content/browser/sol/aboutApparence.css (content/aboutApparence.css)
+    content/browser/sol/aboutApparence.js (content/aboutApparence.js)
+    content/browser/sol/sol-layout.css (content/sol-layout.css)

@@ -1,22 +1,59 @@
-/* Sol Browser : réglages d'interface appliqués au démarrage.
- * Pour l'instant : active le thème Sol (noir, feu, or) au premier lancement.
- * Ensuite on ne touche plus au thème, pour respecter le choix de la personne. */
+/* Sol Browser : interface modulable.
+ * - active le thème Sol au premier lancement (ensuite on respecte le choix de la personne) ;
+ * - applique dans chaque fenêtre les réglages sol.ui.* choisis dans about:apparence ;
+ * - charge les thèmes CSS personnels de <profil>/chrome/sol-themes. */
 
 const lazy = {};
 ChromeUtils.defineESModuleGetters(lazy, {
   AddonManager: "resource://gre/modules/AddonManager.sys.mjs",
+  BrowserWindowTracker: "resource:///modules/BrowserWindowTracker.sys.mjs",
   BuiltInThemes: "resource:///modules/BuiltInThemes.sys.mjs",
 });
 
 const THEME_ID = "sol@solbrowser.org";
 const PREF_THEME_APPLIED = "sol.theme.applied";
+const PREF_AUTOHIDE = "sol.ui.autohideNavbar";
+const PREF_GAP = "sol.ui.contentGap";
+const PREF_USER_THEMES = "sol.ui.userThemes";
+const PREF_DENSITY = "browser.uidensity";
+const LAYOUT_SHEET = "chrome://browser/content/sol/sol-layout.css";
+
+const EXAMPLE_THEME = `/* Exemple de thème CSS personnel pour Sol.
+ * Coche-le dans about:apparence pour l'appliquer. Il agit sur l'interface, pas sur les sites.
+ * Astuce : Ctrl+Alt+Maj+I ouvre la boîte à outils du navigateur pour trouver les sélecteurs
+ * (activer d'abord devtools.chrome.enabled et devtools.debugger.remote-enabled dans about:config). */
+
+/* Onglet actif : liseré dégradé feu. */
+.tab-background[selected] {
+  border-bottom: 2px solid transparent;
+  border-image: linear-gradient(90deg, #f6c453, #e5502a) 1;
+}
+
+/* Barre d'adresse plus arrondie. */
+#urlbar-background {
+  border-radius: 14px !important;
+}
+`;
+
+function themesDir() {
+  return PathUtils.join(PathUtils.profileDir, "chrome", "sol-themes");
+}
 
 export const SolUI = {
+  _windows: new Set(),
+  _loadedUserSheets: new WeakMap(),
+  _themeStamp: Date.now(),
+
   init() {
-    if (Services.prefs.getBoolPref(PREF_THEME_APPLIED, false)) {
-      return;
+    for (const p of [PREF_AUTOHIDE, PREF_GAP, PREF_DENSITY]) {
+      Services.prefs.addObserver(p, () => this._forEachWindow(w => this._applyLayout(w)));
     }
-    this._applyTheme().catch(e => console.error("Sol : thème non appliqué", e));
+    Services.prefs.addObserver(PREF_USER_THEMES, () =>
+      this._forEachWindow(w => this._applyUserThemes(w))
+    );
+    if (!Services.prefs.getBoolPref(PREF_THEME_APPLIED, false)) {
+      this._applyTheme().catch(e => console.error("Sol : thème non appliqué", e));
+    }
   },
 
   async _applyTheme() {
@@ -32,5 +69,153 @@ export const SolUI = {
       await addon.enable();
     }
     Services.prefs.setBoolPref(PREF_THEME_APPLIED, true);
+  },
+
+  // Appelé pour chaque nouvelle fenêtre (browser-window-delayed-startup).
+  onWindowReady(win) {
+    if (!win || this._windows.has(win)) {
+      return;
+    }
+    this._windows.add(win);
+    win.addEventListener("unload", () => this._windows.delete(win), { once: true });
+    win.windowUtils.loadSheetUsingURIString(LAYOUT_SHEET, win.windowUtils.AUTHOR_SHEET);
+    this._applyLayout(win);
+    this._applyUserThemes(win);
+    this._addMenuItem(win);
+  },
+
+  _forEachWindow(fn) {
+    for (const win of this._windows) {
+      if (!win.closed) {
+        fn(win);
+      }
+    }
+  },
+
+  _applyLayout(win) {
+    const root = win.document.documentElement;
+    const autohide = Services.prefs.getBoolPref(PREF_AUTOHIDE, false);
+    if (autohide) {
+      // Hauteur réelle de la barre, mesurée avant de la masquer (elle change avec la densité).
+      root.removeAttribute("sol-autohide-navbar");
+      win.requestAnimationFrame(() => {
+        const h = win.document.getElementById("nav-bar")?.getBoundingClientRect().height;
+        if (h) {
+          root.style.setProperty("--sol-navbar-height", `${Math.ceil(h)}px`);
+        }
+        root.setAttribute("sol-autohide-navbar", "");
+      });
+    } else {
+      root.removeAttribute("sol-autohide-navbar");
+    }
+
+    const gap = Math.max(0, Math.min(32, Services.prefs.getIntPref(PREF_GAP, 0)));
+    if (gap) {
+      root.style.setProperty("--sol-content-gap", `${gap}px`);
+      root.setAttribute("sol-content-gap", "");
+    } else {
+      root.removeAttribute("sol-content-gap");
+    }
+  },
+
+  // Entrée « Apparence de Sol… » dans le menu contextuel des barres d'outils.
+  _addMenuItem(win) {
+    const doc = win.document;
+    const popup = doc.getElementById("toolbar-context-menu");
+    if (!popup || doc.getElementById("sol-context-apparence")) {
+      return;
+    }
+    const item = doc.createXULElement("menuitem");
+    item.id = "sol-context-apparence";
+    item.setAttribute("label", "Apparence de Sol…");
+    item.addEventListener("command", () => this.openApparence(win));
+    popup.append(item);
+  },
+
+  openApparence(win) {
+    win.switchToTabHavingURI("about:apparence", true);
+  },
+
+  // --- Thèmes CSS personnels ---
+
+  enabledUserThemes() {
+    return Services.prefs
+      .getStringPref(PREF_USER_THEMES, "")
+      .split("|")
+      .filter(Boolean);
+  },
+
+  setUserThemeEnabled(name, enabled) {
+    const list = new Set(this.enabledUserThemes());
+    if (enabled) {
+      list.add(name);
+    } else {
+      list.delete(name);
+    }
+    Services.prefs.setStringPref(PREF_USER_THEMES, [...list].join("|"));
+  },
+
+  async listUserThemes() {
+    const dir = themesDir();
+    if (!(await IOUtils.exists(dir))) {
+      return [];
+    }
+    const children = await IOUtils.getChildren(dir);
+    return children
+      .map(p => PathUtils.filename(p))
+      .filter(n => n.toLowerCase().endsWith(".css"))
+      .sort();
+  },
+
+  async openUserThemesFolder() {
+    const dir = themesDir();
+    await IOUtils.makeDirectory(dir, { ignoreExisting: true, createAncestors: true });
+    const example = PathUtils.join(dir, "exemple.css");
+    if (!(await IOUtils.exists(example))) {
+      await IOUtils.writeUTF8(example, EXAMPLE_THEME);
+    }
+    const file = Cc["@mozilla.org/file/local;1"].createInstance(Ci.nsIFile);
+    file.initWithPath(dir);
+    try {
+      file.launch();
+    } catch (e) {
+      file.reveal();
+    }
+  },
+
+  // Relit les fichiers depuis le disque (après une modification).
+  reloadUserThemes() {
+    this._themeStamp = Date.now();
+    this._forEachWindow(w => this._applyUserThemes(w));
+  },
+
+  _applyUserThemes(win) {
+    const utils = win.windowUtils;
+    for (const uri of this._loadedUserSheets.get(win) ?? []) {
+      try {
+        utils.removeSheetUsingURIString(uri, utils.AUTHOR_SHEET);
+      } catch (e) {}
+    }
+    const loaded = [];
+    const dir = themesDir();
+    for (const name of this.enabledUserThemes()) {
+      // Un nom de fichier seul, jamais un chemin : on reste dans le dossier des thèmes.
+      if (name.includes("/") || name.includes("\\") || !name.toLowerCase().endsWith(".css")) {
+        continue;
+      }
+      const file = Cc["@mozilla.org/file/local;1"].createInstance(Ci.nsIFile);
+      file.initWithPath(PathUtils.join(dir, name));
+      if (!file.exists()) {
+        continue;
+      }
+      const uri = `${Services.io.newFileURI(file).spec}?v=${this._themeStamp}`;
+      try {
+        utils.loadSheetUsingURIString(uri, utils.AUTHOR_SHEET);
+        loaded.push(uri);
+      } catch (e) {
+        console.error(`Sol : thème ${name} non chargé`, e);
+      }
+    }
+    this._loadedUserSheets.set(win, loaded);
   },
 };

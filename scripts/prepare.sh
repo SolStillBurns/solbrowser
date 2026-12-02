@@ -28,20 +28,25 @@ add_line browser/components/moz.build 'DIRS += ["islands"]'
 
 add_line browser/components/moz.build 'DIRS += ["sol"]'
 
-# Page about:sol (vie privée) : déclarée comme about:policies.
+# Pages about:sol (vie privée) et about:apparence : déclarées comme about:policies.
 need browser/components/about/AboutRedirector.cpp
-if ! grep -q '{"sol", ' browser/components/about/AboutRedirector.cpp; then
-  sed -i -E 's|^( *)\{"policies", |\1{"sol", "chrome://browser/content/sol/aboutSol.html",\n\1 nsIAboutModule::ALLOW_SCRIPT \| nsIAboutModule::IS_SECURE_CHROME_UI},\n\1{"policies", |' \
-    browser/components/about/AboutRedirector.cpp
-  grep -q '{"sol", ' browser/components/about/AboutRedirector.cpp \
-    || { echo "Entrée about:sol non ajoutée dans AboutRedirector.cpp" >&2; exit 1; }
-fi
 need browser/components/about/components.conf
-if ! grep -q "^    'sol',$" browser/components/about/components.conf; then
-  sed -i "s/^    'settings',\$/    'settings',\n    'sol',/" browser/components/about/components.conf
-  grep -q "^    'sol',$" browser/components/about/components.conf \
-    || { echo "Page sol non ajoutée dans about/components.conf" >&2; exit 1; }
-fi
+add_about() {
+  local name="$1" file="$2"
+  if ! grep -q "{\"$name\", " browser/components/about/AboutRedirector.cpp; then
+    sed -i -E "s|^( *)\\{\"policies\", |\\1{\"$name\", \"chrome://browser/content/sol/$file\",\\n\\1 nsIAboutModule::ALLOW_SCRIPT \| nsIAboutModule::IS_SECURE_CHROME_UI},\\n\\1{\"policies\", |" \
+      browser/components/about/AboutRedirector.cpp
+    grep -q "{\"$name\", " browser/components/about/AboutRedirector.cpp \
+      || { echo "Entrée about:$name non ajoutée dans AboutRedirector.cpp" >&2; exit 1; }
+  fi
+  if ! grep -q "^    '$name',$" browser/components/about/components.conf; then
+    sed -i "s/^    'settings',\$/    'settings',\n    '$name',/" browser/components/about/components.conf
+    grep -q "^    '$name',$" browser/components/about/components.conf \
+      || { echo "Page $name non ajoutée dans about/components.conf" >&2; exit 1; }
+  fi
+}
+add_about sol aboutSol.html
+add_about apparence aboutApparence.html
 
 need browser/components/BrowserComponents.manifest
 add_line browser/components/BrowserComponents.manifest \
@@ -50,6 +55,8 @@ add_line browser/components/BrowserComponents.manifest \
   'category browser-window-delayed-startup resource:///modules/IslandsService.sys.mjs IslandsService.onWindowReady'
 add_line browser/components/BrowserComponents.manifest \
   'category browser-before-ui-startup resource:///modules/SolUI.sys.mjs SolUI.init'
+add_line browser/components/BrowserComponents.manifest \
+  'category browser-window-delayed-startup resource:///modules/SolUI.sys.mjs SolUI.onWindowReady'
 
 # Thème Sol intégré (noir, feu, or) : fichiers dans browser.jar et entrée dans la liste des thèmes intégrés.
 # La version doit rester égale à celle de src/browser/themes/addons/sol/manifest.json.

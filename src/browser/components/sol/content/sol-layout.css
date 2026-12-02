@@ -1,0 +1,28 @@
+/* Mise en page modulable de Sol, chargée dans chaque fenêtre par SolUI.
+ * Les attributs sol-* sur la racine viennent des réglages sol.ui.* (about:apparence). */
+
+/* Barre d'adresse et boutons masqués, révélés au survol du haut de la fenêtre. */
+:root[sol-autohide-navbar] #navigator-toolbox {
+  min-height: 6px;
+}
+:root[sol-autohide-navbar] #nav-bar {
+  transition: margin-top 160ms ease, opacity 160ms ease;
+}
+:root[sol-autohide-navbar] #navigator-toolbox:not(:hover, :focus-within, :has([open="true"], [open=""], [panelopen])) #nav-bar {
+  margin-top: calc(-1 * var(--sol-navbar-height, 40px));
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion) {
+  :root[sol-autohide-navbar] #nav-bar {
+    transition: none;
+  }
+}
+
+/* Marge autour de la page, coins arrondis. */
+:root[sol-content-gap] #tabbrowser-tabbox {
+  margin: var(--sol-content-gap) !important;
+  border-radius: 10px;
+  overflow: clip;
+  box-shadow: 0 0 0 1px rgba(246, 196, 83, 0.12);
+}

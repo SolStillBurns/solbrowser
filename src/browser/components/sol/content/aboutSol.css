@@ -35,3 +35,4 @@ td.state { width: 7em; font-weight: 600; white-space: nowrap; }
 .detail { color: var(--sol-muted); font-size: 13px; }
 code { color: var(--sol-gold); font-size: 13px; }
 footer { margin-top: 40px; color: var(--sol-muted); }
+a { color: var(--sol-gold); }
