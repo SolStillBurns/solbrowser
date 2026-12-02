@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="52" viewBox="0 0 300 52">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#f6c453"/><stop offset="1" stop-color="#e5502a"/>
+  </linearGradient></defs>
+  <text x="0" y="39" fill="url(#g)" font-family="system-ui, 'Segoe UI', sans-serif"
+        font-weight="700" font-size="44" letter-spacing="1">Sol Browser</text>
+</svg>

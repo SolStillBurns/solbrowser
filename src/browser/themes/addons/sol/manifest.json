@@ -1,0 +1,70 @@
+{
+  "manifest_version": 2,
+
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "sol@solbrowser.org"
+    }
+  },
+
+  "name": "Sol",
+  "description": "Noir, feu et or : le thème de Sol Browser.",
+  "author": "Sol Browser",
+  "version": "1.0.0",
+  "icons": { "32": "icon.svg" },
+
+  "theme": {
+    "images": {
+      "additional_backgrounds": ["embers.svg"]
+    },
+    "properties": {
+      "color_scheme": "dark",
+      "content_color_scheme": "dark",
+      "additional_backgrounds_alignment": ["right top"],
+      "additional_backgrounds_tiling": ["no-repeat"],
+      "additional_backgrounds_size": ["auto 100%"],
+      "zap_gradient": "linear-gradient(90deg, #f6c453 0%, #e8762b 50%, #c2301c 100%)"
+    },
+    "colors": {
+      "frame": "#0b0908",
+      "frame_inactive": "#110d0b",
+      "tab_background_text": "#d9c7a8",
+      "tab_background_separator": "rgba(246, 196, 83, 0.18)",
+      "tab_selected": "#1b1411",
+      "tab_text": "#f6e7c8",
+      "tab_line": "#f6c453",
+      "tab_loading": "#e8762b",
+      "toolbar": "#1b1411",
+      "toolbar_text": "#f3e6cf",
+      "icons": "#e9c27a",
+      "icons_attention": "#f6c453",
+      "button_background_hover": "rgba(246, 196, 83, 0.12)",
+      "button_background_active": "rgba(229, 80, 42, 0.28)",
+      "toolbar_top_separator": "transparent",
+      "toolbar_bottom_separator": "rgba(246, 196, 83, 0.14)",
+      "toolbar_vertical_separator": "rgba(246, 196, 83, 0.18)",
+      "toolbar_field": "#0f0c0a",
+      "toolbar_field_text": "#f3e6cf",
+      "toolbar_field_border": "rgba(246, 196, 83, 0.22)",
+      "toolbar_field_focus": "#0f0c0a",
+      "toolbar_field_text_focus": "#fff6e3",
+      "toolbar_field_border_focus": "#f6c453",
+      "toolbar_field_highlight": "rgba(232, 118, 43, 0.55)",
+      "toolbar_field_highlight_text": "#ffffff",
+      "bookmark_text": "#e9dcc4",
+      "popup": "#17110e",
+      "popup_text": "#f3e6cf",
+      "popup_border": "#3a2a1f",
+      "popup_highlight": "#3d2414",
+      "popup_highlight_text": "#fff6e3",
+      "sidebar": "#120e0c",
+      "sidebar_text": "#f3e6cf",
+      "sidebar_border": "rgba(246, 196, 83, 0.14)",
+      "sidebar_highlight": "#c2301c",
+      "sidebar_highlight_text": "#fff6e3",
+      "ntp_background": "#0b0908",
+      "ntp_text": "#f3e6cf",
+      "ntp_card_background": "#17110e"
+    }
+  }
+}

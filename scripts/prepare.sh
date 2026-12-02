@@ -48,6 +48,22 @@ add_line browser/components/BrowserComponents.manifest \
   'category browser-before-ui-startup resource:///modules/IslandsService.sys.mjs IslandsService.init'
 add_line browser/components/BrowserComponents.manifest \
   'category browser-window-delayed-startup resource:///modules/IslandsService.sys.mjs IslandsService.onWindowReady'
+add_line browser/components/BrowserComponents.manifest \
+  'category browser-before-ui-startup resource:///modules/SolUI.sys.mjs SolUI.init'
+
+# Thème Sol intégré (noir, feu, or) : fichiers dans browser.jar et entrée dans la liste des thèmes intégrés.
+# La version doit rester égale à celle de src/browser/themes/addons/sol/manifest.json.
+need browser/themes/addons/jar.mn
+add_line browser/themes/addons/jar.mn '  content/builtin-themes/sol                       (sol/*.svg)'
+add_line browser/themes/addons/jar.mn '  content/builtin-themes/sol/manifest.json         (sol/manifest.json)'
+need browser/themes/BuiltInThemeConfig.sys.mjs
+SOL_THEME_VERSION="$("$PYTHON" -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' \
+  "$ROOT/src/browser/themes/addons/sol/manifest.json")"
+sed -i '/"sol@solbrowser.org"/d' browser/themes/BuiltInThemeConfig.sys.mjs
+sed -i "s|^export const BuiltInThemeConfig = new Map(\[\$|&\n  [\"sol@solbrowser.org\", { version: \"$SOL_THEME_VERSION\", path: \"resource://builtin-themes/sol/\" }],|" \
+  browser/themes/BuiltInThemeConfig.sys.mjs
+grep -q '"sol@solbrowser.org"' browser/themes/BuiltInThemeConfig.sys.mjs \
+  || { echo "Thème Sol non ajouté dans BuiltInThemeConfig.sys.mjs" >&2; exit 1; }
 
 need browser/moz.build
 add_line browser/moz.build 'DIRS += ["sol-settings"]'
@@ -73,12 +89,13 @@ if ! grep -q '^\[sol\]' browser/installer/package-manifest.in; then
 MANIFEST
 fi
 
-# Branding Sol : copie du branding « unofficial » avec nos noms (les icônes viendront plus tard).
+# Branding Sol : base « unofficial », puis nos noms et nos images (branding/sol, générées par make-branding.py).
 need browser/branding/unofficial/configure.sh
 rm -rf browser/branding/sol
 cp -r browser/branding/unofficial browser/branding/sol
 cp "$ROOT/branding/brand.ftl" browser/branding/sol/locales/en-US/brand.ftl
 cp "$ROOT/branding/brand.properties" browser/branding/sol/locales/en-US/brand.properties
+cp -r "$ROOT/branding/sol/." browser/branding/sol/
 # configure.sh refuse qu'une variable soit définie deux fois : on remplace les lignes existantes.
 sed -i -E \
   -e 's/^MOZ_APP_DISPLAYNAME=.*/MOZ_APP_DISPLAYNAME="Sol Browser"/' \

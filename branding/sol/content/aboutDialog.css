@@ -1,0 +1,22 @@
+/* Fenêtre « À propos » de Sol : noir, or et feu. */
+#aboutDialogContainer {
+  background-color: #0b0908;
+  background-image: linear-gradient(to top, rgba(122, 36, 16, 0.55), transparent 60%);
+  color: #f3e6cf;
+  color-scheme: dark;
+}
+
+#bottomBox {
+  background-color: rgba(11, 9, 8, 0.6);
+  padding: 15px 10px;
+}
+
+#rightBox {
+  background-size: auto 44px;
+  margin-inline: 30px;
+  padding-top: 64px;
+}
+
+#aboutDialogContainer a {
+  color: #f6c453;
+}
