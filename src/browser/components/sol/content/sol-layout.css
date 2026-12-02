@@ -39,3 +39,46 @@
 :root[sol-tor] .tab-background[selected] {
   outline: 1px solid #9b77ff;
 }
+
+/* ------------------------------------------------------------------
+ * Style Sol (réglage sol.ui.solStyle, attribut sol-style) : onglets en cartes,
+ * barre d'adresse flottante, menus arrondis. « Classique » dans about:apparence
+ * retire tout ce bloc si un site ou une mise à jour de Firefox le rend gênant.
+ * ------------------------------------------------------------------ */
+:root[sol-style] {
+  --tab-border-radius: 10px;
+  --toolbarbutton-border-radius: 8px;
+  --urlbar-border-radius: 12px;
+  --urlbarview-border-radius: 14px;
+  --panel-border-radius: 12px;
+  --popup-border-radius: 10px;
+  --tab-box-shadow-selected: 0 0 0 1px rgba(246, 196, 83, 0.32), 0 4px 14px rgba(229, 80, 42, 0.16);
+}
+
+/* Onglets : cartes, l'onglet actif reçoit une lueur dorée en haut. */
+:root[sol-style] .tab-background {
+  border-radius: var(--tab-border-radius) !important;
+}
+:root[sol-style] .tab-background:is([selected], [multiselected]) {
+  background-image: linear-gradient(180deg, rgba(246, 196, 83, 0.12), transparent 70%);
+}
+:root[sol-style] .tabbrowser-tab:not([selected]):hover .tab-background {
+  background-color: rgba(246, 196, 83, 0.07);
+}
+
+/* Barre d'adresse : flottante, halo doré au focus. */
+:root[sol-style] #nav-bar {
+  padding-block: 4px;
+}
+:root[sol-style] #urlbar:not([focused]) > .urlbar-background {
+  box-shadow: 0 1px 0 rgba(246, 196, 83, 0.06), 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+:root[sol-style] #urlbar[focused] > .urlbar-background {
+  box-shadow: 0 0 0 2px rgba(246, 196, 83, 0.45), 0 10px 32px rgba(0, 0, 0, 0.55);
+}
+
+/* Menus et panneaux : arrondis, bord doré discret. */
+:root[sol-style] panel[type="arrow"],
+:root[sol-style] menupopup {
+  --panel-border-color: rgba(246, 196, 83, 0.18);
+}

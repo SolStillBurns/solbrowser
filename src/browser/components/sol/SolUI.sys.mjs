@@ -16,6 +16,7 @@ const THEME_ID = "sol@solbrowser.org";
 const PREF_THEME_APPLIED = "sol.theme.applied";
 const PREF_AUTOHIDE = "sol.ui.autohideNavbar";
 const PREF_GAP = "sol.ui.contentGap";
+const PREF_STYLE = "sol.ui.solStyle";
 const PREF_USER_THEMES = "sol.ui.userThemes";
 const PREF_DENSITY = "browser.uidensity";
 const PREF_CLEANED = "sol.ui.firefoxButtonsRemoved";
@@ -55,7 +56,7 @@ export const SolUI = {
     if (!Services.prefs.getBoolPref("sol.tor.instance", false)) {
       lazy.AboutNewTab.newTabURL = HOME_URL;
     }
-    for (const p of [PREF_AUTOHIDE, PREF_GAP, PREF_DENSITY]) {
+    for (const p of [PREF_AUTOHIDE, PREF_GAP, PREF_DENSITY, PREF_STYLE]) {
       Services.prefs.addObserver(p, () => this._forEachWindow(w => this._applyLayout(w)));
     }
     Services.prefs.addObserver(PREF_USER_THEMES, () =>
@@ -135,6 +136,8 @@ export const SolUI = {
     } else {
       root.removeAttribute("sol-autohide-navbar");
     }
+
+    root.toggleAttribute("sol-style", Services.prefs.getBoolPref(PREF_STYLE, true));
 
     const gap = Math.max(0, Math.min(32, Services.prefs.getIntPref(PREF_GAP, 0)));
     if (gap) {
