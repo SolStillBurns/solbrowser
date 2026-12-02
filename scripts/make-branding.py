@@ -1,4 +1,4 @@
-"""Génère toutes les images de marque de Sol à partir du dessin du logo.
+"""Génère toutes les images de marque de Sol à partir du logo flamme (branding/art/logo-flamme-source.png, fond vert détouré).
 
 Usage : python3 scripts/make-branding.py
 Écrit dans branding/sol/ (même arborescence que browser/branding/unofficial),
@@ -34,58 +34,56 @@ def ramp(stops, t):
     return hexc(stops[-1][1])
 
 
+SOURCE = os.path.join(ROOT, "branding", "art", "logo-flamme-source.png")
+KEYED = os.path.join(ROOT, "branding", "art", "sol-logo.png")
+GREEN = (2.0, 249.0, 2.0)
+_master = {}
+
+
+def keyed_master():
+    """Flamme détourée : le fond vert (chroma key) devient transparent, bords sans halo vert."""
+    if "img" in _master:
+        return _master["img"]
+    import numpy as np
+
+    rgb = np.asarray(Image.open(SOURCE).convert("RGB")).astype(float)
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    excess = g - np.maximum(r, b)
+    alpha = 1.0 - np.clip((excess - 30.0) / 190.0, 0.0, 1.0)
+    # Démélange : retire la part de vert dans les pixels de bord.
+    a = np.maximum(alpha, 1e-3)[..., None]
+    fg = (rgb - (1.0 - alpha)[..., None] * np.array(GREEN)) / a
+    fg = np.clip(fg, 0, 255)
+    fg[..., 1] = np.minimum(fg[..., 1], np.maximum(fg[..., 0], fg[..., 2]))
+    out = np.dstack([fg, alpha[..., None] * 255.0]).astype(np.uint8)
+    img = Image.fromarray(out, "RGBA")
+    img = img.crop(img.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox())
+    # Carré, flamme centrée avec une petite marge.
+    side = int(max(img.size) * 1.04)
+    sq = Image.new("RGBA", (side, side), (0, 0, 0, 0))
+    sq.paste(img, ((side - img.width) // 2, (side - img.height) // 2), img)
+    sq.save(KEYED)
+    _master["img"] = sq
+    return sq
+
+
+def to_violet(img):
+    """Variante navigation privée : l'or devient violet, le noir reste noir."""
+    import numpy as np
+
+    arr = np.asarray(img).astype(float)
+    lum = arr[..., :3].mean(axis=2, keepdims=True) / 255.0
+    violet = np.array([155.0, 119.0, 255.0])
+    deep = np.array([74.0, 42.0, 158.0])
+    rgb = deep + (violet - deep) * np.clip(lum * 1.4, 0, 1)
+    rgb = rgb * np.clip(lum * 2.2, 0, 1)
+    return Image.fromarray(np.dstack([rgb, arr[..., 3:]]).astype(np.uint8), "RGBA")
+
+
 def logo(size, simple=False, private=False):
-    """Soleil éclipsé. `simple` : moins de rayons, plus épais, pour 16-32 px."""
-    S = 1024 if size > 64 else 512
-    c, k = S / 2, S / 512
-    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-
-    mask = Image.new("L", (S, S), 0)
-    d = ImageDraw.Draw(mask)
-    n = 8 if simple else 12
-    for i in range(n):
-        a = 2 * math.pi * i / n - math.pi / 2
-        long_ = i % 2 == 0
-        if simple:
-            r0, r1, w = 150 * k, (250 if long_ else 225) * k, 0.24
-        else:
-            r0, r1 = 150 * k, (238 if long_ else 205) * k
-            w = 0.13 if long_ else 0.10
-        d.polygon(
-            [
-                (c + r0 * math.cos(a - w), c + r0 * math.sin(a - w)),
-                (c + r1 * math.cos(a), c + r1 * math.sin(a)),
-                (c + r0 * math.cos(a + w), c + r0 * math.sin(a + w)),
-            ],
-            fill=255,
-        )
-    ray_stops = [(0, "#b9a6ff"), (1, "#6b3fd6")] if private else [(0, GOLD), (1, FIRE)]
-    grad = Image.new("RGB", (1, S))
-    for y in range(S):
-        grad.putpixel((0, y), ramp(ray_stops, y / S))
-    img.paste(grad.resize((S, S)), (0, 0), mask)
-
-    d = ImageDraw.Draw(img)
-    r = (156 if simple else 148) * k
-    d.ellipse((c - r, c - r, c + r, c + r), fill=BLACK + (255,))
-
-    r = (132 if simple else 126) * k
-    cx, cy, R = c, c - 0.025 * S, r * 1.1
+    img = keyed_master()
     if private:
-        stops = [(0, "#efe9ff"), (0.4, "#b9a6ff"), (0.8, "#7a4fe0"), (1, "#4a2a9e")]
-    else:
-        stops = [(0, "#fff1c4"), (0.35, "#f2c04e"), (0.75, "#e8762b"), (1, "#c2301c")]
-    core = Image.new("RGB", (S, S))
-    px = core.load()
-    for y in range(int(c - r) - 2, int(c + r) + 2):
-        for x in range(int(c - r) - 2, int(c + r) + 2):
-            px[x, y] = ramp(stops, min(1, math.hypot(x - cx, y - cy) / R))
-    m = Image.new("L", (S, S), 0)
-    ImageDraw.Draw(m).ellipse((c - r, c - r, c + r, c + r), fill=255)
-    img.paste(core, (0, 0), m)
-
-    ex, ey, er = c + 34 * k, c - 30 * k, (78 if simple else 84) * k
-    d.ellipse((ex - er, ey - er, ex + er, ey + er), fill=BLACK + (255,))
+        img = to_violet(img)
     return img.resize((size, size), Image.LANCZOS)
 
 
@@ -203,9 +201,17 @@ def main():
         with open(path, "w", encoding="utf-8") as fh:
             fh.write(WORDMARK.format(w=w, h=h, y=int(fs * 0.9), fs=fs))
 
-    with open(os.path.join(ROOT, "branding", "art", "sol-logo.svg"), "rb") as src, \
-         open(os.path.join(OUT, "content", "about-logo.svg"), "wb") as dst:
-        dst.write(src.read())
+    import base64
+    import io
+
+    buf = io.BytesIO()
+    icon(512).save(buf, format="PNG")
+    with open(os.path.join(OUT, "content", "about-logo.svg"), "w", encoding="utf-8") as fh:
+        fh.write(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">'
+            f'<image width="512" height="512" href="data:image/png;base64,{base64.b64encode(buf.getvalue()).decode()}"/>'
+            "</svg>\n"
+        )
 
     with open(os.path.join(OUT, "content", "aboutDialog.css"), "w", encoding="utf-8") as fh:
         fh.write("""/* Fenêtre « À propos » de Sol : noir, or et feu. */
