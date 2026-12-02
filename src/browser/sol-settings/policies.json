@@ -13,7 +13,13 @@
       "SponsoredTopSites": false,
       "SponsoredPocket": false,
       "Pocket": false,
-      "Locked": false
+      "Locked": false,
+      "Stories": false,
+      "SponsoredStories": false,
+      "Weather": false,
+      "Snippets": false,
+      "TopSites": true,
+      "Highlights": false
     },
     "SearchEngines": {
       "Default": "DuckDuckGo",
@@ -24,6 +30,33 @@
         "installation_mode": "force_installed",
         "install_url": "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi"
       }
+    },
+    "DisableFirefoxAccounts": true,
+    "DisableProfileRefresh": true,
+    "UserMessaging": {
+      "WhatsNew": false,
+      "ExtensionRecommendations": false,
+      "FeatureRecommendations": false,
+      "UrlbarInterventions": false,
+      "SkipOnboarding": true,
+      "MoreFromMozilla": false,
+      "FirefoxLabs": false,
+      "Locked": true
+    },
+    "GenerativeAI": {
+      "Enabled": false,
+      "Chatbot": false,
+      "LinkPreviews": false,
+      "TabGroups": false,
+      "SmartWindow": false,
+      "Locked": true
+    },
+    "FirefoxSuggest": {
+      "WebSuggestions": false,
+      "SponsoredSuggestions": false,
+      "ImproveSuggest": false,
+      "OnlineEnabled": false,
+      "Locked": true
     }
   }
 }

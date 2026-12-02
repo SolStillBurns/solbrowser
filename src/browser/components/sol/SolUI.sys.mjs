@@ -8,6 +8,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
   AddonManager: "resource://gre/modules/AddonManager.sys.mjs",
   BrowserWindowTracker: "resource:///modules/BrowserWindowTracker.sys.mjs",
   BuiltInThemes: "resource:///modules/BuiltInThemes.sys.mjs",
+  CustomizableUI: "moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs",
 });
 
 const THEME_ID = "sol@solbrowser.org";
@@ -16,6 +17,9 @@ const PREF_AUTOHIDE = "sol.ui.autohideNavbar";
 const PREF_GAP = "sol.ui.contentGap";
 const PREF_USER_THEMES = "sol.ui.userThemes";
 const PREF_DENSITY = "browser.uidensity";
+const PREF_CLEANED = "sol.ui.firefoxButtonsRemoved";
+// Boutons propres à Firefox retirés une fois de la barre (la personne peut les remettre).
+const FIREFOX_WIDGETS = ["firefox-view-button", "fxa-toolbar-menu-button"];
 const LAYOUT_SHEET = "chrome://browser/content/sol/sol-layout.css";
 
 const EXAMPLE_THEME = `/* Exemple de thème CSS personnel pour Sol.
@@ -82,6 +86,19 @@ export const SolUI = {
     this._applyLayout(win);
     this._applyUserThemes(win);
     this._addMenuItem(win);
+    this._removeFirefoxWidgets();
+  },
+
+  _removeFirefoxWidgets() {
+    if (Services.prefs.getBoolPref(PREF_CLEANED, false)) {
+      return;
+    }
+    for (const id of FIREFOX_WIDGETS) {
+      try {
+        lazy.CustomizableUI.removeWidgetFromArea(id);
+      } catch (e) {}
+    }
+    Services.prefs.setBoolPref(PREF_CLEANED, true);
   },
 
   _forEachWindow(fn) {

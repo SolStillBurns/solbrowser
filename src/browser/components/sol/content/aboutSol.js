@@ -88,6 +88,19 @@ const OFF = [
     "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.features",
     "browser.urlbar.suggest.addons",
   ]),
+  allOff("Compte Mozilla et synchronisation", ["identity.fxaccounts.enabled"]),
+  allOff("Assistant IA et fonctions d'IA", [
+    "browser.ml.enable",
+    "browser.ml.chat.enabled",
+    "browser.ml.linkPreview.enabled",
+    "browser.tabs.groups.smart.enabled",
+  ]),
+  allOff("Promotions Mozilla (VPN, Relay, « Plus de Mozilla »)", [
+    "browser.vpn_promo.enabled",
+    "browser.preferences.moreFromMozilla",
+    "browser.promo.pin.enabled",
+  ]),
+  allOff("Signalement de sites cassés à Mozilla", ["ui.new-webcompat-reporter.enabled"]),
   {
     label: "Analyse à distance des fichiers téléchargés (Google)",
     off: () => pref("browser.safebrowsing.downloads.remote.enabled") === false,
