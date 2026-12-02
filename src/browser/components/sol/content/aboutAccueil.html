@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src chrome:; img-src chrome: page-icon:; object-src 'none'">
+  <meta name="color-scheme" content="dark">
+  <title>Nouvel onglet</title>
+  <link rel="stylesheet" href="chrome://browser/content/sol/aboutAccueil.css">
+  <script src="chrome://browser/content/sol/aboutAccueil.js" defer></script>
+</head>
+<body>
+  <div class="glow"></div>
+  <main>
+    <img class="logo" src="chrome://branding/content/about-logo@2x.png" alt="">
+    <p id="clock"></p>
+    <p id="date"></p>
+
+    <form id="search" autocomplete="off">
+      <input id="q" type="search" placeholder="Rechercher avec DuckDuckGo" aria-label="Rechercher" autofocus>
+    </form>
+
+    <ul id="sites"></ul>
+    <form id="add-site" hidden>
+      <input id="site-url" type="text" placeholder="adresse, ex. wikipedia.org" aria-label="Adresse du site">
+      <input id="site-name" type="text" placeholder="nom (facultatif)" aria-label="Nom du site">
+      <button type="submit">Ajouter</button>
+      <button type="button" id="cancel-site">Annuler</button>
+    </form>
+
+    <nav class="chips">
+      <a href="about:sol" id="chip-privacy">Aucune télémétrie</a>
+      <a href="about:tor" id="chip-tor">Fenêtre Tor</a>
+      <a href="about:apparence">Apparence</a>
+    </nav>
+  </main>
+</body>
+</html>

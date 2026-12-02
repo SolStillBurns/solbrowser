@@ -5,6 +5,7 @@
 
 const lazy = {};
 ChromeUtils.defineESModuleGetters(lazy, {
+  AboutNewTab: "resource:///modules/AboutNewTab.sys.mjs",
   AddonManager: "resource://gre/modules/AddonManager.sys.mjs",
   BrowserWindowTracker: "resource:///modules/BrowserWindowTracker.sys.mjs",
   BuiltInThemes: "resource:///modules/BuiltInThemes.sys.mjs",
@@ -20,6 +21,7 @@ const PREF_DENSITY = "browser.uidensity";
 const PREF_CLEANED = "sol.ui.firefoxButtonsRemoved";
 // Boutons propres à Firefox retirés une fois de la barre (la personne peut les remettre).
 const FIREFOX_WIDGETS = ["firefox-view-button", "fxa-toolbar-menu-button"];
+const HOME_URL = "about:accueil";
 const LAYOUT_SHEET = "chrome://browser/content/sol/sol-layout.css";
 
 const EXAMPLE_THEME = `/* Exemple de thème CSS personnel pour Sol.
@@ -49,6 +51,10 @@ export const SolUI = {
   _themeStamp: Date.now(),
 
   init() {
+    // Nouvel onglet : la page d'accueil Sol (sauf dans l'instance Tor, qui garde about:tor).
+    if (!Services.prefs.getBoolPref("sol.tor.instance", false)) {
+      lazy.AboutNewTab.newTabURL = HOME_URL;
+    }
     for (const p of [PREF_AUTOHIDE, PREF_GAP, PREF_DENSITY]) {
       Services.prefs.addObserver(p, () => this._forEachWindow(w => this._applyLayout(w)));
     }
@@ -81,6 +87,10 @@ export const SolUI = {
       return;
     }
     this._windows.add(win);
+    // Barre d'adresse vide sur la page d'accueil, comme pour about:home.
+    if (Array.isArray(win.gInitialPages) && !win.gInitialPages.includes(HOME_URL)) {
+      win.gInitialPages.push(HOME_URL);
+    }
     win.addEventListener("unload", () => this._windows.delete(win), { once: true });
     win.windowUtils.loadSheetUsingURIString(LAYOUT_SHEET, win.windowUtils.AUTHOR_SHEET);
     this._applyLayout(win);

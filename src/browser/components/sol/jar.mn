@@ -10,3 +10,6 @@ browser.jar:
     content/browser/sol/aboutTor.css (content/aboutTor.css)
     content/browser/sol/aboutTor.js (content/aboutTor.js)
     content/browser/sol/tor.svg (content/tor.svg)
+    content/browser/sol/aboutAccueil.html (content/aboutAccueil.html)
+    content/browser/sol/aboutAccueil.css (content/aboutAccueil.css)
+    content/browser/sol/aboutAccueil.js (content/aboutAccueil.js)
