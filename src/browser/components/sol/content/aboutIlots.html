@@ -56,6 +56,39 @@
   </section>
 
   <section>
+    <h2>Options</h2>
+    <div class="row">
+      <span class="label">Nettoyage des liens</span>
+      <div class="choices" data-pref="privacy.query_stripping.enabled" data-type="bool">
+        <button data-value="false">Désactivé</button>
+        <button data-value="true">Activé</button>
+      </div>
+    </div>
+    <p class="hint">Retire des adresses les paramètres de pistage connus (fbclid, gclid, mc_eid…) avant de charger la page.
+    Plus de vie privée, mais un lien de parrainage ou une campagne peut ne plus être reconnu par le site.</p>
+    <div class="row">
+      <span class="label">Onglets qui expirent</span>
+      <div class="choices" data-pref="sol.tabs.expire" data-type="string">
+        <button data-value="off">Jamais</button>
+        <button data-value="unload">Mis en veille</button>
+        <button data-value="close">Fermés</button>
+      </div>
+    </div>
+    <div class="row" data-show-unless="sol.tabs.expire=off">
+      <span class="label">Après une inactivité de</span>
+      <div class="choices" data-pref="sol.tabs.expireMinutes" data-type="int">
+        <button data-value="30">30 min</button>
+        <button data-value="60">1 h</button>
+        <button data-value="240">4 h</button>
+        <button data-value="1440">1 jour</button>
+      </div>
+    </div>
+    <p class="hint">« Mis en veille » libère la mémoire et l'onglet se recharge quand tu y reviens.
+    « Fermés » : retrouvables dans l'historique des onglets fermés (Ctrl+Maj+T). Les onglets épinglés,
+    l'onglet affiché et ceux qui jouent du son ne sont jamais touchés.</p>
+  </section>
+
+  <section>
     <h2>Sites gardés connectés</h2>
     <p class="hint">Pour en ajouter un : clic droit sur son onglet, puis « Garder ce site connecté ».
     Ses cookies survivent alors à la fermeture, dans son propre îlot.</p>

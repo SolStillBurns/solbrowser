@@ -9,6 +9,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
   AddonManager: "resource://gre/modules/AddonManager.sys.mjs",
   BrowserWindowTracker: "resource:///modules/BrowserWindowTracker.sys.mjs",
   BuiltInThemes: "resource:///modules/BuiltInThemes.sys.mjs",
+  setInterval: "resource://gre/modules/Timer.sys.mjs",
   CustomizableUI: "moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs",
 });
 
@@ -52,6 +53,8 @@ export const SolUI = {
   _themeStamp: Date.now(),
 
   init() {
+    // Onglets qui expirent : vérification chaque minute (rien ne se passe si sol.tabs.expire = "off").
+    lazy.setInterval(() => this._expireTabs(), 60 * 1000);
     // Nouvel onglet : la page d'accueil Sol (sauf dans l'instance Tor, qui garde about:tor).
     if (!Services.prefs.getBoolPref("sol.tor.instance", false)) {
       lazy.AboutNewTab.newTabURL = HOME_URL;
@@ -146,6 +149,36 @@ export const SolUI = {
     } else {
       root.removeAttribute("sol-content-gap");
     }
+  },
+
+  _expireTabs() {
+    const mode = Services.prefs.getStringPref("sol.tabs.expire", "off");
+    if (mode != "unload" && mode != "close") {
+      return;
+    }
+    const minutes = Math.max(5, Services.prefs.getIntPref("sol.tabs.expireMinutes", 240));
+    const limit = Date.now() - minutes * 60 * 1000;
+    this._forEachWindow(win => {
+      const gBrowser = win.gBrowser;
+      const expired = gBrowser.tabs.filter(
+        tab =>
+          !tab.pinned &&
+          !tab.selected &&
+          !tab.multiselected &&
+          !tab.hasAttribute("soundplaying") &&
+          !tab.splitview &&
+          tab.lastAccessed &&
+          tab.lastAccessed < limit &&
+          (mode == "close" || tab.linkedPanel)
+      );
+      for (const tab of expired) {
+        if (mode == "unload") {
+          gBrowser.discardBrowser(tab);
+        } else {
+          gBrowser.removeTab(tab, { animate: false });
+        }
+      }
+    });
   },
 
   // Entrée « Apparence de Sol… » dans le menu contextuel des barres d'outils.

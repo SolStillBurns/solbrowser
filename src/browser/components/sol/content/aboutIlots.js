@@ -11,11 +11,20 @@ const PROFILE_TEXT = {
 const startProfile = Services.prefs.getStringPref("sol.privacyProfile", "strict");
 
 function readPref(name, type) {
+  if (type === "bool") return String(Services.prefs.getBoolPref(name, false));
   if (type === "int") return String(Services.prefs.getIntPref(name, 0));
   return Services.prefs.getStringPref(name, "");
 }
 
 function writePref(name, type, value) {
+  if (type === "bool") {
+    Services.prefs.setBoolPref(name, value === "true");
+    // Le nettoyage des liens vaut aussi en navigation privée.
+    if (name == "privacy.query_stripping.enabled") {
+      Services.prefs.setBoolPref("privacy.query_stripping.enabled.pbmode", value === "true");
+    }
+    return;
+  }
   if (type === "int") Services.prefs.setIntPref(name, parseInt(value, 10));
   else Services.prefs.setStringPref(name, value);
 }
@@ -26,6 +35,10 @@ function render() {
     for (const b of group.querySelectorAll("button")) {
       b.setAttribute("aria-pressed", String(b.dataset.value === current));
     }
+  }
+  for (const row of document.querySelectorAll("[data-show-unless]")) {
+    const [name, value] = row.dataset.showUnless.split("=");
+    row.hidden = Services.prefs.getStringPref(name, "") == value;
   }
   const profile = Services.prefs.getStringPref("sol.privacyProfile", "strict");
   document.getElementById("profile-hint").textContent = PROFILE_TEXT[profile] ?? "";
