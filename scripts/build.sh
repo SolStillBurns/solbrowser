@@ -42,9 +42,8 @@ fi
 ./mach package
 
 if [[ "$PLATFORM" == "windows" ]]; then
-  # Installeur NSIS (setup.exe) en plus de l'archive zip.
-  ./mach build installer
-  echo "Installeur : $(ls obj-*/dist/install/sea/*.exe)"
+  # Installeur .exe en plus de l'archive zip.
+  "$ROOT/scripts/installer.sh"
 fi
 if [[ "$PLATFORM" == "linux" ]]; then
   "$ROOT/scripts/appimage.sh"

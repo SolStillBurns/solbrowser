@@ -127,7 +127,7 @@ jobs:
         with:
           name: sol-browser-windows-x64
           path: |
-            build/firefox-*/obj-*/dist/install/sea/*.exe
+            build/firefox-*/obj-*/dist/*.installer.exe
             build/firefox-*/obj-*/dist/*.zip
           if-no-files-found: error
 

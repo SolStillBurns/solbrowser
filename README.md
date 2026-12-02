@@ -38,7 +38,7 @@ scripts/fetch.sh            # télécharge et vérifie Firefox (--latest pour pa
 scripts/build.sh windows    # prepare + mach bootstrap + build + zip + installeur
 ```
 
-L'installeur est produit dans `build/firefox-<version>/obj-*/dist/install/sea/`.
+L'installeur est produit dans `build/firefox-<version>/obj-*/dist/` (`solbrowser-<version>.en-US.win64.installer.exe`). Pour le refaire sans recompiler : `bash scripts/installer.sh`.
 
 ### Linux
 
