@@ -19,6 +19,15 @@ function pref(name) {
   }
 }
 
+// Ligne "coupé" pour un groupe de réglages : coupé seulement si aucun n'est à true.
+function allOff(label, names) {
+  return {
+    label,
+    off: () => names.every(n => pref(n) !== true),
+    detail: () => names.map(n => `${n} = ${pref(n)}`).join(" · "),
+  };
+}
+
 // Envois de Firefox coupés dans Sol. `off` dit si c'est bien coupé, d'après la valeur lue.
 const OFF = [
   {
@@ -56,6 +65,29 @@ const OFF = [
     off: () => pref("browser.urlbar.suggest.quicksuggest.sponsored") !== true,
     detail: () => `browser.urlbar.suggest.quicksuggest.sponsored = ${pref("browser.urlbar.suggest.quicksuggest.sponsored")}`,
   },
+  {
+    label: "Raccourcis de marques préinstallés sur la page d'accueil",
+    off: () => !pref("browser.newtabpage.activity-stream.default.sites") && pref("browser.topsites.contile.enabled") !== true,
+    detail: () => `default.sites = "${pref("browser.newtabpage.activity-stream.default.sites") ?? ""}" · browser.topsites.contile.enabled = ${pref("browser.topsites.contile.enabled")}`,
+  },
+  allOff("Articles et contenus recommandés sur la page d'accueil", [
+    "browser.newtabpage.activity-stream.feeds.section.topstories",
+    "browser.newtabpage.activity-stream.showWeather",
+  ]),
+  allOff("Suggestions Firefox Suggest, tendances et météo dans la barre d'adresse", [
+    "browser.urlbar.quicksuggest.enabled",
+    "browser.urlbar.suggest.quicksuggest.nonsponsored",
+    "browser.urlbar.suggest.trending",
+    "browser.urlbar.suggest.weather",
+    "browser.urlbar.suggest.yelp",
+    "browser.urlbar.suggest.mdn",
+  ]),
+  allOff("Recommandations d'extensions et de fonctionnalités", [
+    "extensions.htmlaboutaddons.recommendations.enabled",
+    "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons",
+    "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.features",
+    "browser.urlbar.suggest.addons",
+  ]),
   {
     label: "Analyse à distance des fichiers téléchargés (Google)",
     off: () => pref("browser.safebrowsing.downloads.remote.enabled") === false,
