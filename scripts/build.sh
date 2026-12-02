@@ -53,6 +53,15 @@ if [[ "${SOL_NO_TOR:-}" == "1" || ! "$PLATFORM" =~ ^(windows|linux)$ ]]; then
 else
   "$PYTHON" -I "$ROOT/scripts/tortool.py" fetch "$PLATFORM" "$ROOT/version.json" "$ROOT/build/tor" "$TOR_OUT"
 fi
+# uBlock Origin intégré : l'extension signée (addons.mozilla.org) est livrée avec Sol,
+# installée au premier lancement sans téléchargement. Mises à jour ensuite par la boutique.
+UBO_DIR="$DIST_BIN/distribution/extensions"
+mkdir -p "$UBO_DIR"
+if [[ ! -s "$UBO_DIR/uBlock0@raymondhill.net.xpi" ]]; then
+  "$PYTHON" -I -c 'import sys, urllib.request; urllib.request.urlretrieve(sys.argv[1], sys.argv[2])' \
+    "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi" \
+    "$UBO_DIR/uBlock0@raymondhill.net.xpi"
+fi
 ./mach package
 
 if [[ "$PLATFORM" == "windows" ]]; then

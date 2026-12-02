@@ -131,6 +131,11 @@ const STILL = [
     why: "Garde uBlock Origin et tes extensions à jour.",
   },
   {
+    label: "Listes de filtres du bloqueur (uBlock Origin)",
+    active: () => true,
+    why: "Le bloqueur de pubs et de traqueurs intégré télécharge ses listes de filtres (sur GitHub et des miroirs publics) pour rester efficace. Ces téléchargements ne contiennent aucune donnée sur toi.",
+  },
+  {
     label: "Suggestions de recherche pendant la frappe (DuckDuckGo)",
     active: () => pref("browser.search.suggest.enabled") === true,
     why: "Ce que tu tapes dans la barre d'adresse est envoyé au moteur de recherche pour proposer des suggestions. Désactivable dans Paramètres, Recherche.",

@@ -82,3 +82,11 @@
 :root[sol-style] menupopup {
   --panel-border-color: rgba(246, 196, 83, 0.18);
 }
+
+/* Bouton « Brûler ». */
+#sol-burn-button {
+  list-style-image: url("chrome://browser/content/sol/burn.svg");
+}
+#sol-burn-button:hover {
+  fill: #e5502a;
+}
