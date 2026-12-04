@@ -45,7 +45,7 @@ jobs:
           git commit -m "Mise à jour : Firefox ${VERSION}"
           git push origin "HEAD:${GITHUB_REF_NAME}"
           python3 - <<'PY'
-          import json, os, urllib.request
+          import json, os, urllib.error, urllib.request
           body = open("build/update-summary.md", encoding="utf-8").read()
           version = json.load(open("version.json"))["firefox"]
           req = urllib.request.Request(
@@ -54,5 +54,12 @@ jobs:
               headers={"Authorization": f"Bearer {os.environ['GH_TOKEN']}", "Accept": "application/vnd.github+json"},
               method="POST",
           )
-          print(json.load(urllib.request.urlopen(req))["html_url"])
+          try:
+              print(json.load(urllib.request.urlopen(req))["html_url"])
+          except urllib.error.HTTPError as e:
+              # Issues désactivées sur le dépôt : le résumé s'affiche ici, et l'échec du job
+              # déclenche quand même un e-mail de GitHub.
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as s:
+                  s.write(body)
+              raise SystemExit(f"Issue non créée ({e.code}) : activer les Issues dans Settings > General > Features.")
           PY
