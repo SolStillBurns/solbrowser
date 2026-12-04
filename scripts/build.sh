@@ -11,11 +11,14 @@ if [[ -z "$(firefox_version)" || ! -f "$(firefox_src)/.sol-sources-extracted" ]]
   "$ROOT/scripts/fetch.sh"
 fi
 
+# Traductions (français par défaut) : récupérées avant la configuration.
+"$ROOT/scripts/l10n.sh" fetch
+
 # Préparation refaite seulement si nos fichiers (src/, réglages, mozconfigs, branding, patches)
 # ont changé depuis la dernière fois : le build reste incrémental après un « git pull ».
 # Calculé en Python : sous Windows, les pipelines msys (find | xargs | sha256sum) plantent parfois (« cannot fork »).
 INPUTS_HASH="$("$PYTHON" -I "$ROOT/scripts/versiontool.py" hash-inputs "$ROOT" \
-  src mozconfigs branding patches scripts/prepare.sh)-$PLATFORM"
+  src mozconfigs branding patches scripts/prepare.sh scripts/sol-brandings.sh)-$PLATFORM-${SOL_LOCALE:-fr}"
 STAMP="$(firefox_src)/.sol-prepared"
 if [[ "$(cat "$STAMP" 2>/dev/null)" != "$INPUTS_HASH" ]]; then
   "$ROOT/scripts/prepare.sh" "$PLATFORM"
@@ -81,11 +84,19 @@ if [[ ! -s "$UBO_DIR/uBlock0@raymondhill.net.xpi" ]]; then
 fi
 ./mach package
 
-if [[ "$PLATFORM" == "windows" ]]; then
-  # Installeur .exe en plus de l'archive zip.
+LOCALE="${SOL_LOCALE:-fr}"
+if [[ "$LOCALE" != "en-US" ]]; then
+  # Paquet traduit (et installateur sous Windows) refait à partir du paquet anglais : quelques minutes.
+  "$ROOT/scripts/l10n.sh" repack
+elif [[ "$PLATFORM" == "windows" ]]; then
   "$ROOT/scripts/installer.sh"
+fi
+if [[ "$PLATFORM" == "windows" ]]; then
+  # Signature de l'installateur, seulement si un certificat est configuré (voir scripts/sign.sh).
+  "$ROOT/scripts/sign.sh"
 fi
 if [[ "$PLATFORM" == "linux" ]]; then
   "$ROOT/scripts/appimage.sh"
 fi
-echo "Paquet : $(ls obj-*/dist/*.tar.* obj-*/dist/*.zip obj-*/dist/*.dmg 2>/dev/null | head -1)"
+echo "Paquets :"
+find obj-*/dist -maxdepth 3 \( -name "solbrowser-*.zip" -o -name "solbrowser-*.tar.*" -o -name "*.installer.exe" \) -newer "$STAMP" 2>/dev/null || true

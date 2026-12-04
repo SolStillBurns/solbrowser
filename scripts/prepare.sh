@@ -111,18 +111,8 @@ add_line browser/installer/package-manifest.in '@RESPATH@/distribution/extension
 
 # Noms de fonctions affichés : « Sol » à la place de « Firefox » (les mentions vraies de Mozilla,
 # comme le magasin de certificats ou les règles des extensions, restent telles quelles).
-BRANDINGS=toolkit/locales/en-US/toolkit/branding/brandings.ftl
-need "$BRANDINGS"
-sed -i -E \
-  -e 's/^-screenshots-brand-name = .*/-screenshots-brand-name = Sol Screenshots/' \
-  -e 's/^-translations-brand-name = .*/-translations-brand-name = Sol Translations/' \
-  -e 's/^-firefox-suggest-brand-name = .*/-firefox-suggest-brand-name = Sol Suggest/' \
-  -e 's/^-firefox-home-brand-name = .*/-firefox-home-brand-name = Sol Home/' \
-  -e 's/^-firefoxview-brand-name = .*/-firefoxview-brand-name = Sol View/' \
-  -e 's/^-firefoxlabs-brand-name = .*/-firefoxlabs-brand-name = Sol Labs/' \
-  "$BRANDINGS"
-grep -q '^-firefox-home-brand-name = Sol Home$' "$BRANDINGS" \
-  || { echo "brandings.ftl non modifié (adapter prepare.sh)" >&2; exit 1; }
+need toolkit/locales/en-US/toolkit/branding/brandings.ftl
+"$ROOT/scripts/sol-brandings.sh" toolkit/locales/en-US/toolkit/branding/brandings.ftl
 
 # Branding Sol : base « unofficial », puis nos noms et nos images (branding/sol, générées par make-branding.py).
 need browser/branding/unofficial/configure.sh
@@ -146,6 +136,12 @@ if [[ -f browser/branding/sol/branding.nsi ]]; then
 fi
 
 cat "$ROOT/mozconfigs/common" "$ROOT/mozconfigs/$PLATFORM" > "$SRC/mozconfig"
+# Traductions (scripts/l10n.sh) : dossier donné à configure pour le paquet traduit.
+if [[ "${SOL_LOCALE:-fr}" != "en-US" ]]; then
+  L10N_BASE="$ROOT/build/l10n"
+  [[ "$PLATFORM" == "windows" ]] && L10N_BASE="$(cygpath -m "$L10N_BASE")"
+  echo "ac_add_options --with-l10n-base=$L10N_BASE" >> "$SRC/mozconfig"
+fi
 
 "$ROOT/scripts/check-prefs.sh" "$SRC"
 echo "Arbre prêt : $SRC"

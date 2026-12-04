@@ -7,7 +7,9 @@ SRC="$(firefox_src)"
 VERSION="$(firefox_version)"
 ARCH="x86_64"
 
-TARBALL="$(ls "$SRC"/obj-*/dist/solbrowser-*.tar.* 2>/dev/null | head -1)"
+LOCALE="${SOL_LOCALE:-fr}"
+TARBALL="$(ls "$SRC"/obj-*/dist/solbrowser-*."$LOCALE".linux-*.tar.* 2>/dev/null | head -1)"
+[[ -n "$TARBALL" ]] || TARBALL="$(ls "$SRC"/obj-*/dist/solbrowser-*.tar.* 2>/dev/null | head -1)"
 [[ -n "$TARBALL" ]] || { echo "Paquet Linux introuvable : lancer d'abord scripts/build.sh linux" >&2; exit 1; }
 
 WORK="$ROOT/build/appimage"
