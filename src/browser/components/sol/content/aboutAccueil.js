@@ -17,15 +17,27 @@ tick();
 setInterval(tick, 10_000);
 
 // --- Recherche avec le moteur par défaut (DuckDuckGo dans Sol) ---
-document.getElementById("search").addEventListener("submit", async e => {
+// La page est privilégiée : une navigation lancée par `location.href` vers un site web est
+// refusée sans message. On passe donc par la fenêtre du navigateur, comme la barre d'adresse.
+function openInThisTab(url) {
+  const win = window.browsingContext.topChromeWindow;
+  win.openTrustedLinkIn(url, "current", { userContextId: window.browsingContext.originAttributes.userContextId });
+}
+
+document.getElementById("search").addEventListener("submit", e => {
   e.preventDefault();
   const q = document.getElementById("q").value.trim();
   if (!q) {
     return;
   }
-  await Services.search.init();
-  const engine = await Services.search.getDefault();
-  window.location.href = engine.getSubmission(q).uri.spec;
+  (async () => {
+    await Services.search.init();
+    const engine = await Services.search.getDefault();
+    openInThisTab(engine.getSubmission(q).uri.spec);
+  })().catch(err => {
+    console.error("Sol : recherche impossible", err);
+    openInThisTab("https://duckduckgo.com/?q=" + encodeURIComponent(q));
+  });
 });
 
 // --- Sites choisis ---
@@ -72,6 +84,12 @@ function render() {
     const li = document.createElement("li");
     const a = document.createElement("a");
     a.href = site.url;
+    a.addEventListener("click", ev => {
+      if (ev.button == 0 && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey) {
+        ev.preventDefault();
+        openInThisTab(site.url);
+      }
+    });
     const tile = document.createElement("span");
     tile.className = "tile";
     tile.textContent = siteName(site).charAt(0).toUpperCase();
