@@ -136,6 +136,11 @@ const STILL = [
     why: "Le bloqueur de pubs et de traqueurs intégré télécharge ses listes de filtres (sur GitHub et des miroirs publics) pour rester efficace. Ces téléchargements ne contiennent aucune donnée sur toi.",
   },
   {
+    label: "Vérification des mises à jour (product-details.mozilla.org)",
+    active: () => pref("sol.update.check") !== false,
+    why: "Une fois par jour, Sol télécharge la liste publique des versions de Firefox pour te prévenir des correctifs de sécurité. Sans cookie ni identifiant. Désactivable avec sol.update.check dans about:config.",
+  },
+  {
     label: "Suggestions de recherche pendant la frappe (DuckDuckGo)",
     active: () => pref("browser.search.suggest.enabled") === true,
     why: "Ce que tu tapes dans la barre d'adresse est envoyé au moteur de recherche pour proposer des suggestions. Désactivable dans Paramètres, Recherche.",
@@ -171,3 +176,29 @@ function render() {
 }
 
 render();
+
+// --- Mises à jour de sécurité ---
+const { SolUpdate } = ChromeUtils.importESModule("resource:///modules/SolUpdate.sys.mjs");
+function renderUpdate() {
+  const el = document.getElementById("update-status");
+  const latest = SolUpdate.latest;
+  if (!latest) {
+    el.textContent = `Sol est basé sur Firefox ${SolUpdate.current}. Dernière version pas encore vérifiée.`;
+  } else if (SolUpdate.outdated) {
+    el.textContent = `Sol est basé sur Firefox ${SolUpdate.current}, la version ${latest} est sortie : recompile Sol.`;
+    el.className = "warn";
+  } else {
+    el.textContent = `Sol est à jour (Firefox ${SolUpdate.current}).`;
+    el.className = "ok";
+  }
+}
+document.getElementById("update-check").addEventListener("click", async () => {
+  try {
+    await SolUpdate.check(true);
+  } catch (e) {
+    document.getElementById("update-status").textContent = "Vérification impossible (hors ligne ?).";
+    return;
+  }
+  renderUpdate();
+});
+renderUpdate();

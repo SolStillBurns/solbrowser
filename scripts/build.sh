@@ -5,6 +5,12 @@ set -euo pipefail
 source "$(dirname "$0")/common.sh"
 PLATFORM="${1:?plateforme : linux, windows ou macos}"
 
+# Sources de Firefox : téléchargées automatiquement si la version de version.json n'est pas
+# encore là (par exemple après une mise à jour de sécurité récupérée avec git pull).
+if [[ -z "$(firefox_version)" || ! -f "$(firefox_src)/.sol-sources-extracted" ]]; then
+  "$ROOT/scripts/fetch.sh"
+fi
+
 # Préparation refaite seulement si nos fichiers (src/, réglages, mozconfigs, branding, patches)
 # ont changé depuis la dernière fois : le build reste incrémental après un « git pull ».
 # Calculé en Python : sous Windows, les pipelines msys (find | xargs | sha256sum) plantent parfois (« cannot fork »).

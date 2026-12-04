@@ -1,0 +1,58 @@
+name: Vérifier les mises à jour
+
+# Chaque jour : si Firefox (correctifs de sécurité) ou Tor ont une nouvelle version,
+# version.json est mis à jour et une issue te prévient (GitHub t'envoie un e-mail).
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Dépôt au format Git SHA-256 : clone direct (actions/checkout ne le gère pas).
+      - name: Récupérer le code
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git clone --depth 1 --branch "${GITHUB_REF_NAME}" \
+            "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+
+      - name: Comparer avec les dernières versions
+        id: check
+        run: |
+          set +e
+          python3 -I scripts/check-updates.py version.json
+          rc=$?
+          set -e
+          if [ $rc -eq 10 ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; elif [ $rc -ne 0 ]; then exit $rc; fi
+
+      - name: Enregistrer la nouvelle version et prévenir
+        if: steps.check.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="$(python3 -I scripts/versiontool.py get version.json firefox)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add version.json
+          git commit -m "Mise à jour : Firefox ${VERSION}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+          python3 - <<'PY'
+          import json, os, urllib.request
+          body = open("build/update-summary.md", encoding="utf-8").read()
+          version = json.load(open("version.json"))["firefox"]
+          req = urllib.request.Request(
+              f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}/issues",
+              data=json.dumps({"title": f"Mise à jour de sécurité : Firefox {version}", "body": body}).encode(),
+              headers={"Authorization": f"Bearer {os.environ['GH_TOKEN']}", "Accept": "application/vnd.github+json"},
+              method="POST",
+          )
+          print(json.load(urllib.request.urlopen(req))["html_url"])
+          PY

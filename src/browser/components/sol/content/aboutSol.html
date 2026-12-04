@@ -29,6 +29,15 @@
     <table id="still"></table>
   </section>
 
+  <section id="mises-a-jour">
+    <h2>Mises à jour de sécurité</h2>
+    <p id="update-status" class="hint"></p>
+    <p class="hint">Sol ne se met pas à jour tout seul : quand Firefox publie des correctifs, une issue
+    s'ouvre sur ton dépôt GitHub avec les commandes à lancer (<code>git checkout -- version.json</code>,
+    <code>git pull</code>, puis la compilation habituelle).</p>
+    <p><button id="update-check">Vérifier maintenant</button></p>
+  </section>
+
   <footer>
     <p>Pour vérifier par toi-même : <code>about:config</code> affiche chaque réglage cité ici,
     et <code>about:telemetry</code> doit indiquer que l'envoi est désactivé.</p>

@@ -64,3 +64,12 @@ a { color: var(--sol-gold); }
   font-weight: 600;
 }
 .sol-nav .sol-brand img { width: 26px; height: 26px; }
+button {
+  font: inherit;
+  color: var(--sol-text);
+  background: var(--sol-panel);
+  border: 1px solid var(--sol-gold);
+  border-radius: 8px;
+  padding: 6px 14px;
+  cursor: pointer;
+}

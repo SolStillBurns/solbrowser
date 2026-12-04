@@ -66,6 +66,8 @@ add_line browser/components/BrowserComponents.manifest \
   'category browser-window-delayed-startup resource:///modules/SolTor.sys.mjs SolTor.onWindowReady'
 add_line browser/components/BrowserComponents.manifest \
   'category browser-window-delayed-startup resource:///modules/SolBurn.sys.mjs SolBurn.onWindowReady'
+add_line browser/components/BrowserComponents.manifest \
+  'category browser-window-delayed-startup resource:///modules/SolUpdate.sys.mjs SolUpdate.onWindowReady'
 
 # Thème Sol intégré (noir, feu, or) : fichiers dans browser.jar et entrée dans la liste des thèmes intégrés.
 # La version doit rester égale à celle de src/browser/themes/addons/sol/manifest.json.
