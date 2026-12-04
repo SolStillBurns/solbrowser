@@ -4,6 +4,7 @@
 "use strict";
 
 const PREF_SITES = "sol.home.sites";
+const { PlacesUtils } = ChromeUtils.importESModule("resource://gre/modules/PlacesUtils.sys.mjs");
 
 // --- Heure et date ---
 const clock = document.getElementById("clock");
@@ -77,6 +78,20 @@ function siteName(site) {
   }
 }
 
+// Icône du site lue dans l'historique local (aucune requête réseau). Sinon, la lettre reste.
+async function showFavicon(tile, url) {
+  try {
+    const icon = await PlacesUtils.favicons.getFaviconForPage(Services.io.newURI(url), 64);
+    if (!icon) {
+      return;
+    }
+    const img = document.createElement("img");
+    img.alt = "";
+    img.src = "page-icon:" + url;
+    img.addEventListener("load", () => tile.replaceChildren(img), { once: true });
+  } catch (e) {}
+}
+
 function render() {
   const list = document.getElementById("sites");
   const sites = readSites();
@@ -93,6 +108,7 @@ function render() {
     const tile = document.createElement("span");
     tile.className = "tile";
     tile.textContent = siteName(site).charAt(0).toUpperCase();
+    showFavicon(tile, site.url);
     const name = document.createElement("span");
     name.className = "name";
     name.textContent = siteName(site);
@@ -159,3 +175,94 @@ const chip = document.getElementById("chip-privacy");
 if (!telemetryOff) {
   chip.textContent = "Télémétrie : voir about:sol";
 }
+
+// --- Suggestions pendant la frappe : historique et marque-pages locaux, rien n'est envoyé ---
+const q = document.getElementById("q");
+const box = document.getElementById("suggest");
+let suggestions = [];
+let active = -1;
+let pending = 0;
+
+function escapeLike(text) {
+  return text.replace(/[/%_]/g, c => "/" + c);
+}
+
+async function querySuggestions(text) {
+  const db = await PlacesUtils.promiseDBConnection();
+  const rows = await db.executeCached(
+    `SELECT url, title FROM moz_places
+     WHERE hidden = 0 AND url LIKE 'http%' AND (url LIKE :q ESCAPE '/' OR title LIKE :q ESCAPE '/')
+     ORDER BY frecency DESC LIMIT 6`,
+    { q: `%${escapeLike(text)}%` }
+  );
+  return rows.map(r => ({ url: r.getResultByName("url"), title: r.getResultByName("title") }));
+}
+
+function renderSuggestions() {
+  box.hidden = !suggestions.length;
+  box.replaceChildren(...suggestions.map((s, i) => {
+    const li = document.createElement("li");
+    li.setAttribute("role", "option");
+    li.setAttribute("aria-selected", String(i == active));
+    const title = document.createElement("span");
+    title.className = "s-title";
+    title.textContent = s.title || s.url;
+    const url = document.createElement("span");
+    url.className = "s-url";
+    url.textContent = s.url.replace(/^https?:\/\/(www\.)?/, "");
+    li.append(title, url);
+    li.addEventListener("mousedown", e => {
+      e.preventDefault();
+      openInThisTab(s.url);
+    });
+    return li;
+  }));
+}
+
+q.addEventListener("input", () => {
+  const text = q.value.trim();
+  const ticket = ++pending;
+  active = -1;
+  if (text.length < 2) {
+    suggestions = [];
+    renderSuggestions();
+    return;
+  }
+  setTimeout(async () => {
+    if (ticket != pending) {
+      return;
+    }
+    try {
+      suggestions = await querySuggestions(text);
+    } catch (e) {
+      suggestions = [];
+    }
+    if (ticket == pending) {
+      renderSuggestions();
+    }
+  }, 120);
+});
+
+q.addEventListener("keydown", e => {
+  if (!suggestions.length) {
+    return;
+  }
+  if (e.key == "ArrowDown" || e.key == "ArrowUp") {
+    e.preventDefault();
+    const n = suggestions.length;
+    active = e.key == "ArrowDown" ? (active + 1) % n : (active - 1 + n) % n;
+    renderSuggestions();
+  } else if (e.key == "Enter" && active >= 0) {
+    e.preventDefault();
+    openInThisTab(suggestions[active].url);
+  } else if (e.key == "Escape") {
+    suggestions = [];
+    renderSuggestions();
+  }
+});
+q.addEventListener("blur", () => {
+  box.hidden = true;
+});
+q.addEventListener("focus", () => {
+  box.hidden = !suggestions.length;
+});

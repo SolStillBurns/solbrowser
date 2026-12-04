@@ -129,3 +129,30 @@ main {
 }
 .chips a:hover { color: var(--gold); border-color: var(--gold); }
 #chip-privacy::before { content: "● "; color: #8fbf6a; }
+#search { position: relative; }
+#suggest {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: #17110e;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+}
+#suggest[hidden] { display: none; }
+#suggest li {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+#suggest li:hover, #suggest li[aria-selected="true"] { background: rgba(246, 196, 83, 0.12); }
+.s-title { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.s-url { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile img { width: 28px; height: 28px; }

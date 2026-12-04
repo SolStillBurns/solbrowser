@@ -16,7 +16,9 @@
     <p id="date"></p>
 
     <form id="search" autocomplete="off">
-      <input id="q" type="search" placeholder="Rechercher avec DuckDuckGo" aria-label="Rechercher" autofocus>
+      <input id="q" type="search" placeholder="Rechercher avec DuckDuckGo" aria-label="Rechercher" autofocus
+             role="combobox" aria-controls="suggest" aria-autocomplete="list">
+      <ul id="suggest" role="listbox" hidden></ul>
     </form>
 
     <ul id="sites"></ul>
