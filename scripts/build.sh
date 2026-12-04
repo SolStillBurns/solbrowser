@@ -18,7 +18,7 @@ fi
 # ont changé depuis la dernière fois : le build reste incrémental après un « git pull ».
 # Calculé en Python : sous Windows, les pipelines msys (find | xargs | sha256sum) plantent parfois (« cannot fork »).
 INPUTS_HASH="$("$PYTHON" -I "$ROOT/scripts/versiontool.py" hash-inputs "$ROOT" \
-  src mozconfigs branding patches scripts/prepare.sh scripts/sol-brandings.sh)-$PLATFORM-${SOL_LOCALE:-fr}"
+  src mozconfigs branding patches scripts/prepare.sh scripts/sol-brandings.sh)-$PLATFORM-${SOL_LOCALE:-fr}-tests${SOL_TESTS:-0}"
 STAMP="$(firefox_src)/.sol-prepared"
 if [[ "$(cat "$STAMP" 2>/dev/null)" != "$INPUTS_HASH" ]]; then
   "$ROOT/scripts/prepare.sh" "$PLATFORM"

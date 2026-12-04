@@ -1,0 +1,14 @@
+[DEFAULT]
+prefs = [
+  "sol.islands.mode='off'",
+  "sol.update.check=false",
+]
+support-files = ["file_storage.html"]
+
+["browser_sol_burn.js"]
+
+["browser_sol_expire.js"]
+
+["browser_sol_pages.js"]
+
+["browser_sol_tor_filter.js"]

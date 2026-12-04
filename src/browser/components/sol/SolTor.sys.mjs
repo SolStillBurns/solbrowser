@@ -285,7 +285,15 @@ export const SolTor = {
     const pps = Cc["@mozilla.org/network/protocol-proxy-service;1"].getService(
       Ci.nsIProtocolProxyService
     );
-    const filter = {
+    pps.registerChannelFilter(this._makeFilter(), 1000000);
+  },
+
+  // Séparé de _registerFilter pour être testé sans toucher au réseau du navigateur de test.
+  _makeFilter() {
+    const pps = Cc["@mozilla.org/network/protocol-proxy-service;1"].getService(
+      Ci.nsIProtocolProxyService
+    );
+    return {
       QueryInterface: ChromeUtils.generateQI(["nsIProtocolProxyChannelFilter"]),
       applyFilter: (channel, defaultProxy, callback) => {
         const ready = this.state.phase == "ready" && this._port;
@@ -301,7 +309,6 @@ export const SolTor = {
         );
       },
     };
-    pps.registerChannelFilter(filter, 1000000);
   },
 
   _isolationKey(channel) {

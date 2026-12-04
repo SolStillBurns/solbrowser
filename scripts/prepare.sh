@@ -136,6 +136,10 @@ if [[ -f browser/branding/sol/branding.nsi ]]; then
 fi
 
 cat "$ROOT/mozconfigs/common" "$ROOT/mozconfigs/$PLATFORM" > "$SRC/mozconfig"
+# SOL_TESTS=1 (scripts/test.sh) : compilation avec les tests (plus longue la première fois).
+if [[ "${SOL_TESTS:-}" == "1" ]]; then
+  sed -i '/--disable-tests/d' "$SRC/mozconfig"
+fi
 # Traductions (scripts/l10n.sh) : dossier donné à configure pour le paquet traduit.
 if [[ "${SOL_LOCALE:-fr}" != "en-US" ]]; then
   L10N_BASE="$ROOT/build/l10n"
