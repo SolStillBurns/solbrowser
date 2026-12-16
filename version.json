@@ -1,6 +1,6 @@
 {
-  "firefox": "162.0",
+  "firefox": "162.0.1",
   "channel": "release",
-  "sha256": "a153aa09209517df35a7adf2c74a2b91d10f0a7f39603387e6cd926c3074d635",
+  "sha256": "7fd0dd43adb05edd1bb2b323d5779739fda959b65031ce55d5ddb388a108c76f",
   "tor": "16.0.4"
 }
